@@ -12,9 +12,11 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_key: str = ""
 
-    # LLM
-    gemini_api_key: str = ""
+    # LLM — Groq PRIMARY, Gemini fallback (user rule)
     groq_api_key: str = ""
+    gemini_api_key: str = ""
+    llm_primary: str = "groq"
+    llm_fallback: str = "gemini"
 
     # Security
     allowed_origins: str = "http://localhost:3000"
