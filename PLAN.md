@@ -11,16 +11,17 @@ RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke s
 | Phase | Dates | Kaam | Status |
 |---|---|---|---|
 | P0 Setup | Nov 1–2 | Branches + .gitignore, Supabase + pgvector + schema.sql + RLS, config.py, API contract team ko | ✅ DONE |
-| P1 Data pipeline | Nov 3–6 | scrape_web.py, parse_pdfs.py, clean_anonymize.py + test, chunking, seed_db.py | ⬜ |
-| P2 Core RAG | Nov 6–9 | retriever (pgvector top 4–5), llm.py (timeout/retry), rag.py + guardrails, POST /chat, lang detect | ⬜ |
+| P1 Data pipeline | Nov 3–6 | scrape_web.py, parse_pdfs.py, clean_anonymize.py + test, chunking, seed_db.py | ✅ DONE |
+| P2 Core RAG | Nov 6–9 | retriever (pgvector top 4–5), llm.py (timeout/retry), rag.py + guardrails, POST /chat, lang detect | ✅ DONE |
 | P3 Reliability | Nov 9–11 | error handler, rate limit, CORS, cache, fallback LLM, /health, memory | ⬜ |
 | P4 Extras | Nov 11–12 | Stream (SSE), /notices /feedback /analytics, admin upload (agar time) | ⬜ |
 | P5 Eval + Deploy | Nov 12–14 | 30–50 eval set + accuracy, Render deploy, keep-alive, README clean | ⬜ |
 | P6 Submission | Nov 14–15 | Unstop + official registration, final anonymity check | ⬜ |
 
-**Keys.** Gemini ✅ · Groq ✅ (fallback) · Supabase URL+service_key — .env me
-**Endpoints.** /api/v1/chat · /chat/stream · /notices · /feedback · /analytics · /admin/upload · /admin/reindex · /health
+**Keys.** Gemini ✅ · Groq ✅ (primary) · Supabase URL+service_key — .env me
+**Endpoints.** /api/v1/chat ✅ · /chat/stream · /notices · /feedback · /analytics · /admin/upload · /admin/reindex · /health ✅
 **Tables.** documents · chunks (pgvector) · chat_logs · feedback · notices
+**LLM Models.** Groq: `openai/gpt-oss-120b` · Gemini: `gemini-2.5-flash` (fallback)
 
 ## Daily log
 ### 2026-10-31
@@ -29,4 +30,10 @@ RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke s
 - **Baaki (Nov 1):** college website URL → scrape list, P1 start (scrape_web.py, clean_anonymize.py)
 
 ### 2026-11-01
-- _kal ka plan yahan likhenge_
+- **P1 Data pipeline:** 22 sources scraped from bkbck.edu.in → 21 clean text files extracted → fees PDF OCR via Gemini vision → 532 chunks prepared (chunk_embed.py)
+- **Supabase DB:** Schema created (5 tables + pgvector + match_chunks function) — BUT chunks table has constraints blocking inserts (id GENERATED ALWAYS IDENTITY, embedding NOT NULL, document_id FK). **DB currently empty (0 rows)** — running in Mock Mode.
+- **P2 Core RAG:** retriever.py (DB + Mock Mode fallback), llm.py (Groq primary `openai/gpt-oss-120b` + Gemini fallback `gemini-2.5-flash`), guardrails.py (input validation + output safety), rag.py (full pipeline)
+- **POST /api/v1/chat LIVE:** FastAPI endpoint working — retrieve → build prompt → LLM → guardrail → return answer + sources. Tested 3 questions (fees/admission/exam) all correct.
+- **LLM model updates:** Groq `llama-3.3-70b-versatile` deprecated → switched to `openai/gpt-oss-120b` ✅ · Gemini `gemini-2.0-flash` deprecated → switched to `gemini-2.5-flash` ✅
+- **Windows encoding fix:** PYTHONIOENCODING=utf-8 needed for ₹ and special chars
+- **Baaki:** DB constraint fix (3 ALTER commands in Supabase SQL Editor) → insert 532 real chunks → P3 (error handler, rate limit, cache)
