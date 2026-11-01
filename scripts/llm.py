@@ -46,10 +46,17 @@ def call_groq(prompt: str, max_tokens: int = 512) -> dict:
         )
         if resp.status_code == 200:
             data = resp.json()
-            text = data["choices"][0]["message"]["content"]
+            message = data.get("choices", [{}])[0].get("message", {})
+            text = (message.get("content") or "").strip()
+            if not text:
+                reason = "empty_content finish_reason=" + str(data.get("choices", [{}])[0].get("finish_reason", "unknown"))
+                print("Groq response error: " + reason)
+                return {"text": "", "provider": "groq", "status": "error", "reason": reason}
             return {"text": text, "provider": "groq", "status": "ok"}
         else:
-            return {"text": "", "provider": "groq", "status": "error", "reason": str(resp.status_code) + " " + resp.text[:200]}
+            reason = str(resp.status_code) + " " + resp.text[:200]
+            print("Groq HTTP error: " + reason)
+            return {"text": "", "provider": "groq", "status": "error", "reason": reason}
     except Exception as e:
         return {"text": "", "provider": "groq", "status": "error", "reason": str(e)[:200]}
 
