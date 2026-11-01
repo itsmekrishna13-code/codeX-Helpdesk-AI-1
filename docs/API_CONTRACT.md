@@ -83,14 +83,17 @@ Docs: `/docs` (Swagger) — POSTman imports bhi ho jayega
 | 429 | rate limit (20 req/min) |
 | 500/503 | server/LLM fail — clean message, raw error KABHI nahi |
 
-## Coming soon (Phase order)
-| Endpoint | Phase |
-|---|---|
-| `POST /api/v1/chat/stream` (SSE) | P4 |
-| `GET  /api/v1/notices?category=` | P4 |
-| `POST /api/v1/feedback {chat_log_id, rating, comment?}` | P2/P3 ke baad |
-| `GET  /api/v1/analytics` (admin) | P4 |
-| `POST /api/v1/admin/upload` (admin) | P4 |
+## P4 endpoints
+| Endpoint | Method | Notes |
+|---|---|---|
+| `/api/v1/chat/stream` | POST | SSE events: `answer`, `sources`, `done` |
+| `/api/v1/notices?category=&page=&limit=` | GET | Paginated; returns empty list if no notices |
+| `/api/v1/feedback` | POST | Body: `session_id`, `question`, `answer`, `rating` (`up`/`down`), optional `comment` |
+| `/api/v1/analytics` | GET | Requires `X-Admin-Secret`; returns aggregate counts only |
+| `/api/v1/admin/notices` | POST | Requires `X-Admin-Secret`; creates a notice |
+| `/api/v1/admin/reindex` | POST | Requires secret; currently returns `not_configured` until runtime embedding worker exists |
+
+Admin endpoints return a safe `status: unavailable` response when `ADMIN_SECRET` is not configured. Notices must be seeded separately before `/notices` returns rows.
 
 ## Frontend note (Pranav B/C)
 - ✅ `/api/v1/chat` LIVE hai — test karo

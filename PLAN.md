@@ -13,12 +13,14 @@ RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke s
 | P0 Setup | Nov 1–2 | Branches + .gitignore, Supabase + pgvector + schema.sql + RLS, config.py, API contract team ko | ✅ DONE |
 | P1 Data pipeline | Nov 3–6 | scrape_web.py, parse_pdfs.py, clean_anonymize.py + test, chunking, seed_db.py | ✅ DONE |
 | P2 Core RAG | Nov 6–9 | retriever (pgvector top 4–5), llm.py (timeout/retry), rag.py + guardrails, POST /chat, lang detect | ✅ DONE |
-| P3 Reliability | Nov 9–11 | error handler, rate limit, CORS, cache, fallback LLM, /health, memory | ⬜ |
-| P4 Extras | Nov 11–12 | Stream (SSE), /notices /feedback /analytics, admin upload (agar time) | ⬜ |
+| P3 Reliability | Nov 9–11 | error handler, rate limit, CORS, cache, fallback LLM, /health, memory | ✅ DONE |
+| P4 Extras | Nov 11–12 | Stream (SSE), /notices /feedback /analytics, admin upload (agar time) | ✅ DONE* |
 | P5 Eval + Deploy | Nov 12–14 | 30–50 eval set + accuracy, Render deploy, keep-alive, README clean | ⬜ |
 | P6 Submission | Nov 14–15 | Unstop + official registration, final anonymity check | ⬜ |
 
-**Keys.** Gemini ✅ · Groq ✅ (primary) · Supabase URL+service_key — .env me
+**Keys.** Gemini ⚠️ (fallback quota exhausted) · Groq ✅ (primary) · Supabase URL+service_key — deployment env me
+
+`* P4 DONE`: SSE, notices, feedback, and admin-protected analytics routers implemented and locally verified. Notices data and admin analytics require production seed/configuration.
 **Endpoints.** /api/v1/chat ✅ · /chat/stream · /notices · /feedback · /analytics · /admin/upload · /admin/reindex · /health ✅
 **Tables.** documents · chunks (pgvector) · chat_logs · feedback · notices
 **LLM Models.** Groq: `openai/gpt-oss-120b` · Gemini: `gemini-2.5-flash` (fallback)

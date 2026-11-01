@@ -15,6 +15,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.api.v1.analytics import router as analytics_router
+from app.api.v1.feedback import router as feedback_router
+from app.api.v1.admin import router as admin_router
+from app.api.v1.notices import router as notices_router
+from app.api.v1.stream import router as stream_router
 
 settings = get_settings()
 
@@ -31,6 +36,12 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+app.include_router(analytics_router)
+app.include_router(feedback_router)
+app.include_router(admin_router)
+app.include_router(notices_router)
+app.include_router(stream_router)
 
 
 # ---------- Rate Limiter (in-memory, per-IP) ----------
