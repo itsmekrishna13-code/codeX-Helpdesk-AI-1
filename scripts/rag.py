@@ -109,7 +109,7 @@ def rag_answer(question: str) -> dict:
     prompt = build_prompt(question, chunks)
     
     # Step 5: Call LLM (Groq primary, Gemini fallback)
-    llm_result = call_llm(prompt, max_tokens=512)
+    llm_result = call_llm(prompt, max_tokens=1024)
     answer = llm_result["text"]
     
     # Step 6: Guardrail check
