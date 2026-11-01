@@ -1,0 +1,146 @@
+"""llm.py — Groq primary LLM call with Gemini fallback."""
+
+import os
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv(r"D:\Srujan hackathon\codeX\backend\.env")
+
+groq_key = os.environ.get("GROQ_API_KEY", "")
+gemini_key = os.environ.get("GEMINI_API_KEY", "")
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
+
+
+def call_groq(prompt: str, max_tokens: int = 512) -> dict:
+    """
+    Call Groq API (primary LLM).
+    
+    Args:
+        prompt: The prompt to send to LLM
+        max_tokens: Maximum tokens to generate
+    
+    Returns:
+        dict: { "text": str, "provider": "groq", "status": "ok" | "error" }
+    """
+    if not groq_key:
+        return {"text": "", "provider": "groq", "status": "error", "reason": "no_api_key"}
+    
+    try:
+        resp = httpx.post(
+            GROQ_URL,
+            headers={
+                "Authorization": "Bearer " + groq_key,
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": GROQ_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens,
+                "temperature": 0.3,
+            },
+            timeout=30,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            text = data["choices"][0]["message"]["content"]
+            return {"text": text, "provider": "groq", "status": "ok"}
+        else:
+            return {"text": "", "provider": "groq", "status": "error", "reason": str(resp.status_code) + " " + resp.text[:200]}
+    except Exception as e:
+        return {"text": "", "provider": "groq", "status": "error", "reason": str(e)[:200]}
+
+
+def call_gemini(prompt: str, max_tokens: int = 512) -> dict:
+    """
+    Call Gemini API (fallback LLM).
+    
+    Args:
+        prompt: The prompt to send to LLM
+        max_tokens: Maximum tokens to generate
+    
+    Returns:
+        dict: { "text": str, "provider": "gemini", "status": "ok" | "error" }
+    """
+    if not gemini_key:
+        return {"text": "", "provider": "gemini", "status": "error", "reason": "no_api_key"}
+    
+    try:
+        url = GEMINI_URL + gemini_key
+        resp = httpx.post(
+            url,
+            headers={"Content-Type": "application/json"},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.3},
+            },
+            timeout=30,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            return {"text": text, "provider": "gemini", "status": "ok"}
+        else:
+            return {"text": "", "provider": "gemini", "status": "error", "reason": str(resp.status_code) + " " + resp.text[:200]}
+    except Exception as e:
+        return {"text": "", "provider": "gemini", "status": "error", "reason": str(e)[:200]}
+
+
+def call_llm(prompt: str, max_tokens: int = 512) -> dict:
+    """
+    Call LLM with priority: Groq -> Gemini fallback.
+    
+    Args:
+        prompt: The prompt to send to LLM
+        max_tokens: Maximum tokens to generate
+    
+    Returns:
+        dict: { "text": str, "provider": "groq" | "gemini", "status": "ok" | "error" }
+    """
+    # Try Groq first
+    result = call_groq(prompt, max_tokens)
+    if result["status"] == "ok":
+        return result
+    
+    # Fall back to Gemini
+    print("Groq failed -> trying Gemini")
+    result = call_gemini(prompt, max_tokens)
+    if result["status"] == "ok":
+        return result
+    
+    # Both failed
+    return {
+        "text": "I'm sorry, I couldn't get a response from the AI. Please try again.",
+        "provider": "none",
+        "status": "error",
+        "reason": "both_providers_failed",
+    }
+
+
+if __name__ == "__main__":
+    # Test Groq call
+    print("Testing Groq...")
+    result = call_groq("Say hello in one word.")
+    print("Groq result:", result["status"], "-", result["provider"])
+    if result["status"] == "ok":
+        print("  Text:", result["text"][:50])
+    else:
+        print("  Reason:", result.get("reason", "")[:100])
+    
+    # Test Gemini fallback
+    print("\nTesting Gemini...")
+    result = call_gemini("Say hello in one word.")
+    print("Gemini result:", result["status"], "-", result["provider"])
+    if result["status"] == "ok":
+        print("  Text:", result["text"][:50])
+    else:
+        print("  Reason:", result.get("reason", "")[:100])
+    
+    # Test call_llm with fallback
+    print("\nTesting call_llm (Groq primary -> Gemini fallback)...")
+    result = call_llm("What is 2+2? Answer with just the number.")
+    print("call_llm result:", result["status"], "-", result["provider"])
+    print("  Text:", result["text"][:50])

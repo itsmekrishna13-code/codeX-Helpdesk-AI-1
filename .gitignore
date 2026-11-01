@@ -28,3 +28,12 @@ Thumbs.db
 # Logs & temp
 *.log
 tmp/
+
+# Test scripts & output
+test_db.py
+test_retriever.py
+output.txt
+
+# Data (large files, not for git)
+backend/data/raw/
+backend/data/clean/
