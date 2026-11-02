@@ -1,6 +1,6 @@
 # codeX Remaining Phases Report
 
-Updated: 2026-11-01
+Updated: 2026-11-02
 
 ## Completed
 
@@ -9,29 +9,10 @@ Updated: 2026-11-01
 - P2 Core RAG: complete
 - P3 Reliability: complete
 - P4 Extras: complete and deployed
+- P5 Evaluation and documentation: complete
 - Render deployment: live and verified
 
-## Remaining phases: 2
-
-### P5 — Evaluation and documentation (PARTIAL)
-
-Remaining:
-
-- Create a 30-50 question evaluation set.
-- Test English, Hindi, Marathi, and Hinglish queries.
-- Measure answer correctness, source correctness, and unknown-question guardrail behavior.
-- Add a keep-alive/uptime decision if needed.
-- Finish README with live URL, setup, environment variables, and frontend examples.
-- Decide whether to configure `ADMIN_SECRET` in Render.
-- Seed notices if the frontend needs real notices; the endpoint currently returns an empty list safely.
-- Gemini fallback quota is exhausted; Groq primary is working. Restore Gemini quota or configure another fallback before final submission.
-
-Already complete under P5:
-
-- Render deployment.
-- Live health check.
-- Live Groq chat answer with sources.
-- Live cache verification.
+## Remaining phases: 1
 
 ### P6 — Submission (REMAINING)
 
@@ -50,6 +31,18 @@ Already complete under P5:
 - `/api/v1/analytics`: admin protected
 - `/api/v1/admin/reindex`: intentionally `not_configured` without runtime embedding worker
 
+## P5 deliverables
+
+- `evals/questions.jsonl` — 40 questions (en/hi/mr/hinglish + unknown).
+- `scripts/evaluate.py` — local and remote evaluation runner.
+- `tests/` — 67 pytest tests (guardrails, retriever scoring, routing, API contract, anonymity).
+- `scripts/check_anonymity.py` — submission-safety scanner.
+- `README.md`, `docs/ARCHITECTURE.md`, `docs/EVALUATION.md`.
+- `.github/workflows/keepalive.yml`.
+- Security cleanup: env-only credentials, no mock data, anonymized DB (0 banned terms).
+- Multilingual category detection + language logging.
+- Groq secondary fallback + guardrail hardening (off-topic, personal records, provider failure).
+
 ## Bottom line
 
-Two phases remain: P5 and P6. P5 is partially complete; P6 has not started.
+One phase remains: P6 (submission). P5 is complete.

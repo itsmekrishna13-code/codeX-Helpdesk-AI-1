@@ -171,13 +171,17 @@ async def health() -> dict:
     # Supabase ping
     try:
         import httpx
-        from scripts.retriever import supabase_url, supabase_key, headers as supa_headers
-        resp = httpx.get(
-            supabase_url + "/rest/v1/chunks?select=count&limit=1",
-            headers=supa_headers,
-            timeout=5,
-        )
-        checks["supabase"] = "ok" if resp.status_code == 200 else "error"
+        base_url = settings.supabase_url.rstrip("/")
+        key = settings.supabase_service_key
+        if not base_url or not key:
+            checks["supabase"] = "unavailable"
+        else:
+            resp = httpx.get(
+                base_url + "/rest/v1/chunks?select=id&limit=1",
+                headers={"apikey": key, "Authorization": "Bearer " + key},
+                timeout=5,
+            )
+            checks["supabase"] = "ok" if resp.status_code == 200 else "error"
     except Exception:
         checks["supabase"] = "unavailable"
 
@@ -252,7 +256,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
             question=request.question,
             answer=result.get("answer", ""),
             latency_ms=latency_ms,
-            language="en",
+            language=result.get("language", "en"),
         )
     except Exception:
         pass  # Logging should never crash the app

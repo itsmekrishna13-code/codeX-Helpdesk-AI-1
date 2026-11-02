@@ -1,11 +1,12 @@
-"""Data list — B. K. Birla College site (permission granted by Krishna, 2026-11-01).
+"""Data list — anonymized university source manifest.
 
-Category mapping schema.sql ke categories se match hoti hai:
-admission | fees | exam | timetable | notices | events | academics | general
-Personal-data wale pages (merit lists, faculty lists) SKIP hain by design.
+The real source base URL is supplied at runtime through COLLEGE_SOURCE_URL so
+that submission-facing material never contains institution-identifying links.
 """
 
-BASE = "https://bkbck.edu.in"
+import os
+
+BASE = os.environ.get("COLLEGE_SOURCE_URL", "https://example.edu").rstrip("/")
 
 # (url, slug, category, kind)  kind: "html" | "pdf"
 DATA_SOURCES: list[tuple[str, str, str, str]] = [

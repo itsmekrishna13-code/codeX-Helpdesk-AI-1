@@ -1,7 +1,7 @@
 # codeX Helpdesk Chatbot — PLAN.md (Krishna's tracker)
 
 > Srujan 2026 · AI-01 · Team codeX · **Round 1 submission: 15 Nov 2026** (judging 15–25 Nov)
-> ⚠️ Anonymity: "Birla/BKBCK/Kalyan" kahin nahi — sirf "Sample University" (disqualification risk)
+> ⚠️ Anonymity: real institution/city name kahin nahi — sirf "Sample University" (disqualification risk)
 
 ## Goal
 RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke saath, "pata nahi" guardrail.
@@ -15,7 +15,7 @@ RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke s
 | P2 Core RAG | Nov 6–9 | retriever (pgvector top 4–5), llm.py (timeout/retry), rag.py + guardrails, POST /chat, lang detect | ✅ DONE |
 | P3 Reliability | Nov 9–11 | error handler, rate limit, CORS, cache, fallback LLM, /health, memory | ✅ DONE |
 | P4 Extras | Nov 11–12 | Stream (SSE), /notices /feedback /analytics, admin upload (agar time) | ✅ DONE* |
-| P5 Eval + Deploy | Nov 12–14 | 30–50 eval set + accuracy, Render deploy, keep-alive, README clean | 🟡 PARTIAL |
+| P5 Eval + Deploy | Nov 12–14 | 30–50 eval set + accuracy, Render deploy, keep-alive, README clean | ✅ DONE |
 | P6 Submission | Nov 14–15 | Unstop + official registration, final anonymity check | ⬜ REMAINING |
 
 **Keys.** Gemini ⚠️ (fallback quota exhausted) · Groq ✅ (primary) · Supabase URL+service_key — deployment env me
@@ -31,8 +31,9 @@ RAG chatbot: college data se 3-language jawab (En/Hn/Mr + Hinglish), source ke s
 - **Notes:** schema.sql user ne khud SQL Editor me run kiya ✅ · service_role JWT sahi · push permission rule active
 - **Baaki (Nov 1):** college website URL → scrape list, P1 start (scrape_web.py, clean_anonymize.py)
 
-### 2026-11-01
-- **P1 Data pipeline:** 22 sources scraped from bkbck.edu.in → 21 clean text files extracted → fees PDF OCR via Gemini vision → 532 chunks prepared (chunk_embed.py)
+### 2026-11-02 (P5 completion)
+- **Kiya:** P5 complete. Created 40-question eval set (en/hi/mr/hinglish + unknown), `scripts/evaluate.py`, pytest suite (67 tests), `scripts/check_anonymity.py`, README, ARCHITECTURE.md, EVALUATION.md, keepalive workflow. Security cleanup: removed hardcoded Supabase key/path from retriever.py and chat_logger.py. Anonymized chunks DB (124 rows). Multilingual category detection + language logging. Groq secondary fallback added. Guardrails extended (off-topic, personal records, provider failure).
+- **Baaki (P6):** rotate Supabase key, decide history rewrite, optional ADMIN_SECRET/notices seed/CORS update, final submission.
 - **Supabase DB:** Schema created (5 tables + pgvector + match_chunks function) — BUT chunks table has constraints blocking inserts (id GENERATED ALWAYS IDENTITY, embedding NOT NULL, document_id FK). **DB currently empty (0 rows)** — running in Mock Mode.
 - **P2 Core RAG:** retriever.py (DB + Mock Mode fallback), llm.py (Groq primary `openai/gpt-oss-120b` + Gemini fallback `gemini-2.5-flash`), guardrails.py (input validation + output safety), rag.py (full pipeline)
 - **POST /api/v1/chat LIVE:** FastAPI endpoint working — retrieve → build prompt → LLM → guardrail → return answer + sources. Tested 3 questions (fees/admission/exam) all correct.

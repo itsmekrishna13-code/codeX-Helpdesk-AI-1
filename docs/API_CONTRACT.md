@@ -26,7 +26,7 @@ Docs: `/docs` (Swagger) — POSTman imports bhi ho jayega
   "sources": [
     {
       "id": "fee_001",
-      "content": "B.K. Birla College fees structure: B.Com ₹15,000/year...",
+      "content": "Sample University fees structure: B.Com ₹15,000/year...",
       "category": "fees"
     },
     {

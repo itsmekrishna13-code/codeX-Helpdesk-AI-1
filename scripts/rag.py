@@ -1,152 +1,273 @@
 """rag.py — full RAG pipeline: retrieve -> build prompt -> call LLM -> return answer + sources."""
 
-import sys
 import os
+import re
+import sys
 
 # Add scripts directory to path
 sys.path.insert(0, os.path.dirname(__file__))
 
-from retriever import retrieve
+from retriever import retrieve, score_chunk
 from llm import call_llm
-from guardrails import validate_input, check_guardrail
+from guardrails import (
+    validate_input,
+    check_guardrail,
+    is_off_topic,
+    asks_for_personal_record,
+)
+from check_anonymity import BANNED_TERMS
 
 
-def detect_category(question: str) -> str:
-    """
-    Detect category from question keywords.
-    
-    Args:
-        question: User's question
-    
-    Returns:
-        str: category name (fees, admission, exam, etc.) or None
+def _safe_college_name(raw: str | None) -> str:
+    """Never let a real institution name reach the prompt or an answer."""
+    name = (raw or "").strip()
+    if not name or any(term in name.lower() for term in BANNED_TERMS):
+        return "Sample University"
+    return name
+
+
+COLLEGE_NAME = _safe_college_name(os.environ.get("COLLEGE_NAME"))
+
+# Category keywords cover English, Hindi, Marathi and Romanized Hinglish so the
+# category filter still works when a student does not type in English.
+# Keywords map to the category values actually stored in the `chunks` table:
+# exam | fees | departments | admission | placement | about | rules |
+# scholarships | notices | calendar
+CATEGORY_KEYWORDS = {
+    "fees": [
+        "fee", "fees", "cost", "payment", "tuition", "charges", "refund",
+        "शुल्क", "फीस", "फी", "फीस कितनी", "फी किती", "fees kitni", "fee kitni",
+    ],
+    "admission": [
+        "admission", "apply", "application", "enroll", "eligibility", "merit",
+        "cutoff", "cut off", "form", "prospectus", "प्रवेश", "आवेदन", "पात्रता",
+        "admission kaise", "form kaise", "apply kaise",
+    ],
+    "scholarships": [
+        "scholarship", "scholarships", "freeship", "concession", "छात्रवृत्ति",
+        "शिष्यवृत्ती", "scholarship kitni",
+    ],
+    "exam": [
+        "exam", "examination", "result", "results", "revaluation", "marks",
+        "attendance", "admit card", "backlog", "passing", "परीक्षा", "परीक्ष",
+        "निकाल", "अंक", "उपस्थिती", "परिक्षा", "exam kab", "result kab",
+    ],
+    "calendar": [
+        "timetable", "time table", "schedule", "calendar", "academic calendar",
+        "lecture", "वेळापत्रक", "वेळापत्र", "वेळ पत्रक", "टाइम टेबल", "टाइमटेबल",
+        "समय सारणी", "timetable kab", "schedule kab", "calendar kab",
+    ],
+    "notices": [
+        "notice", "notices", "circular", "announcement", "event", "events",
+        "fest", "seminar", "workshop", "सूचना", "नोटीस", "परिपत्रक", "कार्यक्रम",
+        "notice kab", "event kab",
+    ],
+    "departments": [
+        "department", "departments", "course", "courses", "program", "programs",
+        "subject", "stream", "syllabus", "विभाग", "कोर्स", "विषय",
+    ],
+    "placement": [
+        "placement", "placements", "internship", "career", "job", "recruit",
+        "प्लेसमेंट", "इंटर्नशिप", "नोकरी",
+    ],
+    "rules": [
+        "rule", "rules", "regulation", "regulations", "discipline", "hostel",
+        "library", "ragging", "uniform", "नियम", "हॉस्टेल", "लायब्ररी",
+    ],
+    "about": [
+        "contact", "address", "facility", "facilities", "campus", "established",
+        "history", "संपर्क", "पत्ता", "परिसर",
+    ],
+}
+
+
+def _keyword_match(keyword: str, text: str) -> bool:
+    """Whole-word match for Latin keywords, substring match for phrases/Devanagari."""
+    if " " in keyword or not keyword.isascii():
+        return keyword in text
+    return re.search(r"\b" + re.escape(keyword) + r"(?:s|es)?\b", text) is not None
+
+
+def detect_category(question: str) -> str | None:
+    """Detect the most likely category from multilingual keywords.
+
+    Categories are scored by unique match count first, then by the longest
+    keyword hit, so a specific term like "revaluation" beats a generic one like
+    "apply". Nested keywords (for example a short stem inside a longer word)
+    are collapsed so a single word cannot count twice.
     """
     question_lower = question.lower()
-    
-    category_keywords = {
-        "fees": ["fee", "fees", "cost", "payment", "tuition", "charges", "pay"],
-        "admission": ["admission", "apply", "application", "enroll", "eligibility", "documents", "merit"],
-        "exam": ["exam", "examination", "result", "schedule", "timetable", "attendance", "revaluation", "marks"],
-    }
-    
-    for category, keywords in category_keywords.items():
-        for keyword in keywords:
-            if keyword in question_lower:
-                return category
-    
-    return None
+    best: tuple[int, int, str] | None = None
+
+    for category, keywords in CATEGORY_KEYWORDS.items():
+        matched = {keyword for keyword in keywords if _keyword_match(keyword, question_lower)}
+        if not matched:
+            continue
+        # Drop keywords that are only a fragment of another matched keyword.
+        distinct = {
+            keyword
+            for keyword in matched
+            if not any(keyword != other and keyword in other for other in matched)
+        }
+        candidate = (len(distinct), max(len(keyword) for keyword in distinct), category)
+        if best is None or candidate[:2] > best[:2]:
+            best = candidate
+
+    return best[2] if best else None
+
+
+def detect_language(question: str) -> str:
+    """Best-effort language label: en | hi | mr | hinglish.
+
+    This is a heuristic used for logging and evaluation only. It never changes
+    the answer text.
+    """
+    if re.search(r"[\u0900-\u097F]", question):
+        # Marathi-only markers; shared Hindi/Marathi words are deliberately excluded.
+        marathi_markers = ["आहे", "किती", "कधी", "कुठे", "वेळापत्रक", "आणि", "नाही", "मला", "माझ्या", "कसा", "कशी"]
+        return "mr" if any(marker in question for marker in marathi_markers) else "hi"
+
+    hinglish_markers = ["kitni", "kitna", "kab", "kaise", "kya", "hai", "nahi", "chahiye", "milega", "ka"]
+    lowered = question.lower()
+    if any(re.search(r"\b" + re.escape(marker) + r"\b", lowered) for marker in hinglish_markers):
+        return "hinglish"
+    return "en"
 
 
 def build_prompt(question: str, chunks: list[dict]) -> str:
+    """Build the grounded-answer prompt from retrieved chunks.
+
+    Each chunk is capped so the prompt stays inside the Groq free-tier token
+    budget; the ranking already placed the most relevant chunk first.
     """
-    Build LLM prompt from question and retrieved chunks.
-    
-    Args:
-        question: User's question
-        chunks: Retrieved source chunks
-    
-    Returns:
-        str: Formatted prompt for LLM
-    """
-    # Build context from chunks
     context_parts = []
-    for i, chunk in enumerate(chunks, 1):
-        content = chunk.get("content", "")
+    for index, chunk in enumerate(chunks, 1):
+        content = (chunk.get("content") or "")[:1500]
         category = chunk.get("category", "general")
-        context_parts.append(f"[Source {i} | Category: {category}]\n{content}")
-    
+        context_parts.append(f"[Source {index} | Category: {category}]\n{content}")
+
     context = "\n\n".join(context_parts)
-    
-    prompt = f"""You are a helpful assistant for B.K. Birla College, Kalyan. Answer the student's question based ONLY on the provided college information sources.
+
+    prompt = f"""You are a helpful assistant for {COLLEGE_NAME}. Answer the student's question based ONLY on the provided university information sources.
 
 Rules:
 1. Answer ONLY using information from the sources below
-2. If the sources don't contain the answer, say "I don't have that information in the college database. Please contact the college office."
+2. If the sources don't contain the answer, say "I don't have that information in the university database. Please contact the college office."
 3. Be concise and helpful
 4. Mention specific details (amounts, dates, deadlines) when available
 5. Do NOT make up or guess information
+6. Reply in the same language the student used
 
-College Information Sources:
+University Information Sources:
 {context}
 
 Student Question: {question}
 
 Answer:"""
-    
+
     return prompt
 
 
 def rag_answer(question: str) -> dict:
-    """
-    Full RAG pipeline: retrieve -> build prompt -> LLM -> guardrail check.
-    
-    Args:
-        question: User's question
-    
-    Returns:
-        dict: { "answer": str, "sources": list, "category": str, "llm_provider": str, "guardrail_passed": bool }
-    """
-    # Step 1: Validate input
+    """Full RAG pipeline: validate -> detect -> retrieve -> prompt -> LLM -> guardrail."""
     validation = validate_input(question)
     if not validation["valid"]:
         return {
             "answer": "I'm sorry, I couldn't process that question. " + (validation["error"] or ""),
             "sources": [],
             "category": None,
+            "language": detect_language(question),
             "llm_provider": "none",
             "guardrail_passed": False,
         }
-    
+
     question = validation["cleaned"]
-    
-    # Step 2: Detect category
+    language = detect_language(question)
     category = detect_category(question)
-    
-    # Step 3: Retrieve relevant chunks
-    chunks = retrieve(query_category=category, match_count=4)
-    
-    # Step 4: Build prompt
+
+    no_info = {
+        "answer": "I don't have information about that in the university database. Please contact the college office for assistance.",
+        "sources": [],
+        "category": category,
+        "language": language,
+        "llm_provider": "none",
+        "guardrail_passed": False,
+    }
+
+    # Clear out-of-scope questions never reach retrieval.
+    if is_off_topic(question):
+        return no_info
+
+    # The assistant must not pretend to read a personal student record.
+    if asks_for_personal_record(question):
+        return {
+            **no_info,
+            "answer": "I can't access personal student records. Please check the student portal or contact the college office.",
+        }
+
+    chunks = retrieve(question=question, query_category=category, match_count=3)
+
+    # Lexical gate: require a real keyword overlap so an unrelated question does
+    # not inherit a confident answer from stray chunks. English questions carry
+    # more tokens, so they need two hits; Hinglish questions are short and often
+    # match a single decisive word ("fees", "exam").
+    if chunks and language in ("en", "hinglish"):
+        best_score = max(score_chunk(question, chunk.get("content", "")) for chunk in chunks)
+        if best_score < (2 if language == "en" else 1):
+            chunks = []
+
+    if not chunks:
+        return no_info
+
     prompt = build_prompt(question, chunks)
-    
-    # Step 5: Call LLM (Groq primary, Gemini fallback)
-    llm_result = call_llm(prompt, max_tokens=1024)
+    llm_result = call_llm(prompt, max_tokens=800)
+
+    if llm_result.get("status") != "ok":
+        return {
+            "answer": "The AI service is busy right now. Please try again in a moment.",
+            "sources": [],
+            "category": category,
+            "language": language,
+            "llm_provider": "none",
+            "guardrail_passed": False,
+        }
+
     answer = llm_result["text"]
-    
-    # Step 6: Guardrail check
+
     guardrail = check_guardrail(answer, chunks)
-    
+
     if not guardrail["passed"]:
         return {
             "answer": guardrail["fallback_answer"],
             "sources": [],
             "category": category,
+            "language": language,
             "llm_provider": llm_result["provider"],
             "guardrail_passed": False,
         }
-    
-    # Step 7: Return success
+
     return {
         "answer": answer,
         "sources": chunks,
         "category": category,
+        "language": language,
         "llm_provider": llm_result["provider"],
         "guardrail_passed": True,
     }
 
 
 if __name__ == "__main__":
-    # Test full RAG pipeline
     test_questions = [
         "What are the fees for B.Com?",
         "How do I apply for admission?",
         "When are the exams this semester?",
     ]
-    
+
     for q in test_questions:
         print("=" * 60)
         print("Question:", q)
         result = rag_answer(q)
-        print("Category:", result["category"])
+        print("Category:", result["category"], "| Language:", result["language"])
         print("LLM Provider:", result["llm_provider"])
         print("Guardrail Passed:", result["guardrail_passed"])
         print("Sources:", len(result["sources"]), "chunks")

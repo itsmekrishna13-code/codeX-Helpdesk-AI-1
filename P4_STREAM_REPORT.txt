@@ -1,0 +1,94 @@
+P4 SSE STREAMING ENDPOINT — IMPLEMENTATION REPORT
+====================================================
+
+New file created:
+  backend/app/api/v1/stream.py
+  - POST /api/v1/chat/stream — SSE streaming endpoint
+
+FILES OVERVIEW
+--------------
+1. backend/app/api/v1/stream.py
+   - ChatStreamRequest (Pydantic model): question (required, 1-500 chars), session_id (optional)
+   - chat_stream() endpoint: validates input, runs RAG pipeline, yields SSE events
+   - Event types yielded:
+       event: answer    data: {"content": "..."}
+       event: sources   data: {"content": [{"id", "content", "category"}, ...]}
+       event: done      data: {"status": "complete"}
+       event: error     data: {"message": "..."}
+   - Never raises HTTP errors; always yields at least one event
+   - Uses existing scripts.rag, scripts.guardrails, scripts.retriever, scripts.llm
+
+2. test_stream_logic.py (test file, not committed)
+   - Validates settings, model, input validation, rag_answer integration, SSE event format
+
+INTEGRATION INSTRUCTIONS — How to add the endpoint to the FastAPI app
+----------------------------------------------------------------------
+
+Do NOT modify main.py per task requirements. To activate the stream endpoint,
+add the following to backend/app/main.py after the existing router inclusions:
+
+    from app.api.v1.stream import router as stream_router
+    app.include_router(stream_router)
+
+This will register:
+  POST /api/v1/chat/stream
+
+The endpoint accepts JSON payload matching ChatStreamRequest:
+  {
+    "question": "Student's question",
+    "session_id": "optional-session-id"
+  }
+
+And returns a StreamingResponse with media_type="text/event-stream".
+The response streams SSE-formatted events:
+
+  event: answer
+  data: {"content": "The answer text..."}
+
+  event: sources
+  data: {"content": [{"id": "src_1", "content": "...", "category": "fees"}, ...]}
+
+  event: done
+  data: {"status": "complete"}
+
+  (event: error if validation or guardrail fails)
+  data: {"message": "Error description"}
+
+DEPENDENCIES — Already available in the codebase:
+  - scripts.rag (rag_answer, detect_category, build_prompt)
+  - scripts.guardrails (validate_input, check_guardrail)
+  - scripts.retriever (retrieve)
+  - scripts.llm (call_llm)
+  - app.config.get_settings
+  - fastAPI APIRouter, BaseModel, Field
+
+ERROR HANDLING — Consistent with codeX P4 patterns:
+  - Empty question → yields {"event": "error", "data": {"message": "Question is required and non-empty"}}
+  - Input validation failure → yields {"event": "error", "data": {"message": <validation error>"}}
+  - LLM/guardrail failure → yields {"event": "error", "data": {"message": <fallback message>"}}
+  - Unexpected exceptions → yields {"event": "error", "data": {"message": "Internal error: <truncated>"}}
+  - Never raises HTTPException; always yields a clean error event
+
+RUNNING — To test locally:
+
+  uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+
+  Then curl example:
+
+    curl -s -N http://127.0.0.1:8000/api/v1/chat/stream \
+      -X POST -H "Content-Type: application/json" \
+      -d '{"question":"What are the fees?"}' |
+
+    # View SSE events:
+    while read -r line; do
+      if [[ "$line" == event:* ]]; then echo "TYPE: ${line#event: }";
+      elif [[ "$line" == data:* ]]; then echo "DATA: ${line#data: }"; fi
+    done
+
+TESTING — Logic tests verified (test_stream_logic.py):
+  - Settings configuration ✓
+  - ChatStreamRequest model ✓
+  - Input validation integration ✓
+  - RAG pipeline integration (rag_answer returns correct keys) ✓
+  - SSE event format ✓
+  - All 6 tests pass

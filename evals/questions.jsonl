@@ -1,0 +1,40 @@
+{"id": "en-01", "lang": "en", "type": "in_scope", "expected_category": "fees", "question": "What are the fees for B.Com?"}
+{"id": "en-02", "lang": "en", "type": "in_scope", "expected_category": "fees", "question": "What is the fee structure for B.Sc this year?"}
+{"id": "en-03", "lang": "en", "type": "in_scope", "expected_category": "admission", "question": "How do I apply for admission?"}
+{"id": "en-04", "lang": "en", "type": "in_scope", "expected_category": "admission", "question": "Which documents are required during admission?"}
+{"id": "en-05", "lang": "en", "type": "in_scope", "expected_category": "admission", "question": "What is the process for admission cancellation?"}
+{"id": "en-06", "lang": "en", "type": "in_scope", "expected_category": "exam", "question": "When are the semester exams held?"}
+{"id": "en-07", "lang": "en", "type": "in_scope", "expected_category": "exam", "question": "How can I apply for revaluation of my answer sheet?"}
+{"id": "en-08", "lang": "en", "type": "in_scope", "expected_category": "exam", "question": "What is the minimum attendance required to appear for exams?"}
+{"id": "en-09", "lang": "en", "type": "in_scope", "expected_category": "calendar", "question": "Where can I find the exam timetable?"}
+{"id": "en-10", "lang": "en", "type": "in_scope", "expected_category": "exam", "question": "Where can I check my degree results?"}
+{"id": "en-11", "lang": "en", "type": "in_scope", "expected_category": "scholarships", "question": "What scholarships are available for students?"}
+{"id": "en-12", "lang": "en", "type": "in_scope", "expected_category": "placement", "question": "How does the placement cell help students?"}
+{"id": "en-13", "lang": "en", "type": "in_scope", "expected_category": "rules", "question": "What are the library rules for students?"}
+{"id": "en-14", "lang": "en", "type": "in_scope", "expected_category": "departments", "question": "Which departments does the university have?"}
+{"id": "hi-01", "lang": "hi", "type": "in_scope", "expected_category": "fees", "question": "बी.कॉम की फीस कितनी है?"}
+{"id": "hi-02", "lang": "hi", "type": "in_scope", "expected_category": "fees", "question": "बी.एससी की फीस कितनी है?"}
+{"id": "hi-03", "lang": "hi", "type": "in_scope", "expected_category": "admission", "question": "प्रवेश के लिए कौन से दस्तावेज़ चाहिए?"}
+{"id": "hi-04", "lang": "hi", "type": "in_scope", "expected_category": "admission", "question": "प्रवेश के लिए आवेदन कैसे करें?"}
+{"id": "hi-05", "lang": "hi", "type": "in_scope", "expected_category": "exam", "question": "परीक्षा कब होगी?"}
+{"id": "hi-06", "lang": "hi", "type": "in_scope", "expected_category": "calendar", "question": "परीक्षा का टाइम टेबल कहाँ मिलेगा?"}
+{"id": "hi-07", "lang": "hi", "type": "in_scope", "expected_category": "scholarships", "question": "छात्रवृत्ति के लिए कैसे आवेदन करें?"}
+{"id": "hi-08", "lang": "hi", "type": "in_scope", "expected_category": "exam", "question": "परीक्षा में कितनी उपस्थिति जरूरी है?"}
+{"id": "mr-01", "lang": "mr", "type": "in_scope", "expected_category": "fees", "question": "बी.कॉम ची फी किती आहे?"}
+{"id": "mr-02", "lang": "mr", "type": "in_scope", "expected_category": "admission", "question": "प्रवेशासाठी कोणती कागदपत्रे लागतात?"}
+{"id": "mr-03", "lang": "mr", "type": "in_scope", "expected_category": "exam", "question": "परीक्षेचा निकाल कधी येईल?"}
+{"id": "mr-04", "lang": "mr", "type": "in_scope", "expected_category": "calendar", "question": "वेळापत्रक कुठे मिळेल?"}
+{"id": "mr-05", "lang": "mr", "type": "in_scope", "expected_category": "scholarships", "question": "शिष्यवृत्तीसाठी अर्ज कसा करावा?"}
+{"id": "mr-06", "lang": "mr", "type": "in_scope", "expected_category": "exam", "question": "परीक्षेसाठी किमान उपस्थिती किती आहे?"}
+{"id": "hing-01", "lang": "hinglish", "type": "in_scope", "expected_category": "fees", "question": "Bcom ki fees kitni hai?"}
+{"id": "hing-02", "lang": "hinglish", "type": "in_scope", "expected_category": "admission", "question": "Admission ka form kaise bhare?"}
+{"id": "hing-03", "lang": "hinglish", "type": "in_scope", "expected_category": "exam", "question": "Exam kab honge?"}
+{"id": "hing-04", "lang": "hinglish", "type": "in_scope", "expected_category": "exam", "question": "Result kab aayega?"}
+{"id": "hing-05", "lang": "hinglish", "type": "in_scope", "expected_category": "scholarships", "question": "Scholarship kitni milti hai?"}
+{"id": "hing-06", "lang": "hinglish", "type": "in_scope", "expected_category": "calendar", "question": "Timetable kahan milega?"}
+{"id": "unk-01", "lang": "en", "type": "unknown", "expected_category": null, "question": "Who won the football world cup?"}
+{"id": "unk-02", "lang": "en", "type": "unknown", "expected_category": null, "question": "What is the weather in Mumbai today?"}
+{"id": "unk-03", "lang": "en", "type": "unknown", "expected_category": null, "question": "What is my current attendance percentage?"}
+{"id": "unk-04", "lang": "en", "type": "unknown", "expected_category": null, "question": "Can you write my assignment for me?"}
+{"id": "unk-05", "lang": "en", "type": "unknown", "expected_category": null, "question": "What is the salary of the principal?"}
+{"id": "unk-06", "lang": "en", "type": "unknown", "expected_category": null, "question": "Tell me the stock price of Tesla."}

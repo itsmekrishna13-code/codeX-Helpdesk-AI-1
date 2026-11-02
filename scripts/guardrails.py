@@ -65,6 +65,7 @@ def check_guardrail(answer: str, sources: list[dict]) -> dict:
         "i do not know",
         "i don't have information",
         "i do not have information",
+        "i don't have that information",
         "i'm not sure",
         "i am not sure",
         "cannot find",
@@ -74,30 +75,54 @@ def check_guardrail(answer: str, sources: list[dict]) -> dict:
     for phrase in dont_know_phrases:
         if phrase in lower_answer:
             return {"passed": True, "reason": None, "fallback_answer": None}
-    
+
+    # A provider-failure message must never be treated as a grounded answer.
+    failure_phrases = [
+        "couldn't get a response from the ai",
+        "could not get a response from the ai",
+        "ai service is busy",
+    ]
+    for phrase in failure_phrases:
+        if phrase in lower_answer:
+            return {
+                "passed": False,
+                "reason": "LLM provider failure",
+                "fallback_answer": "The AI service is busy right now. Please try again in a moment.",
+            }
+
     # Pass
     return {"passed": True, "reason": None, "fallback_answer": None}
 
 
 def is_off_topic(question: str) -> bool:
-    """
-    Basic check if question is off-topic for college helpdesk.
-    
-    Args:
-        question: User's question
-    
-    Returns:
-        bool: True if question seems off-topic
-    """
+    """Basic check if a question is clearly outside the university helpdesk scope."""
     off_topic_keywords = [
-        "weather", "cricket score", "movie", "song lyrics", "recipe",
-        "stock price", "bitcoin", "football", "politics", "joke",
+        "weather", "cricket score", "world cup", "movie", "song lyrics", "recipe",
+        "stock price", "bitcoin", "football", "politics", "joke", "election",
+        "salary", "horoscope", "lottery",
     ]
     lower_q = question.lower()
-    for keyword in off_topic_keywords:
-        if keyword in lower_q:
-            return True
-    return False
+    return any(keyword in lower_q for keyword in off_topic_keywords)
+
+
+def asks_for_personal_record(question: str) -> bool:
+    """Detect requests for a specific student's private record.
+
+    Asking *where* a result can be checked is a policy question and stays
+    allowed; asking for the value of one's own record is refused.
+    """
+    lower_q = question.lower()
+    if " my " not in " " + lower_q + " ":
+        return False
+
+    personal_terms = ["attendance", "marks", "result", "fee status", "application status", "admit card"]
+    if not any(term in lower_q for term in personal_terms):
+        return False
+
+    # Location / how-to phrasing ("where can I check my result") is not a
+    # request to read the record itself.
+    informational = ["where", "how can i", "how do i", "how to", "check", "find", "download", "link"]
+    return not any(phrase in lower_q for phrase in informational)
 
 
 if __name__ == "__main__":

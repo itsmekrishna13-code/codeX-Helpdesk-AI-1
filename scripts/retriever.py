@@ -1,110 +1,210 @@
-"""retriever.py — retrieve chunks from Supabase (with Mock Mode fallback)."""
+"""retriever.py — keyword-ranked chunk retrieval from Supabase.
+
+Credentials come from the environment only. There is no hardcoded fallback key
+and no mock dataset: if Supabase is unavailable, retrieval returns an empty list
+so the guardrail answers "I don't have that information" instead of inventing one.
+"""
 
 import os
-import json
+import re
+
 import httpx
 
-supabase_url = "https://ryazssfoxclwktbaohtq.supabase.co"
-supabase_key = os.environ.get(
-    "SUPABASE_SERVICE_KEY",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5YXpzc2ZveGNsd2t0YmFvaHRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MzQ1MjgxOCwiZXhwIjoyMTA5MDI4ODE4fQ.zdQqI8ZWgE0y2ZbM4PKo3ajzifsmbS0os7TlYh0W-hc",
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
+
+# Fetch a wide candidate window, then rank locally. The database stores
+# precomputed embeddings, but no query-embedding worker runs at request time,
+# so ranking uses lexical overlap. A single category tops out around 250 rows,
+# so the window is wide enough to see the whole category.
+CANDIDATE_LIMIT = 400
+DEFAULT_MATCH_COUNT = 5
+
+STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "of", "for", "to", "in", "on",
+    "and", "or", "do", "does", "did", "how", "what", "when", "where", "which",
+    "who", "can", "could", "should", "i", "my", "me", "we", "our", "you", "your",
+    "it", "this", "that", "there", "about", "with", "from", "be", "has", "have",
+    "will", "would", "please", "tell", "give", "any", "much", "many", "kya",
+    "hai", "ka", "ki", "ke", "me", "mein", "ko", "se", "aur", "bhi", "kab",
+}
+
+
+def _headers() -> dict:
+    return {
+        "apikey": SUPABASE_SERVICE_KEY,
+        "Authorization": "Bearer " + SUPABASE_SERVICE_KEY,
+        "Content-Type": "application/json",
+    }
+
+
+def _tokens(text: str) -> set[str]:
+    """Lowercase word tokens, dropping stopwords and very short fragments."""
+    words = re.findall(r"[\w\u0900-\u097F]+", (text or "").lower())
+    return {w for w in words if len(w) > 2 and w not in STOPWORDS}
+
+
+def score_chunk(question: str, content: str) -> int:
+    """Lexical relevance score: token overlap plus a bonus for exact phrase hits."""
+    question_tokens = _tokens(question)
+    if not question_tokens:
+        return 0
+    content_tokens = _tokens(content)
+    score = len(question_tokens & content_tokens)
+    lowered = (content or "").lower()
+    for token in question_tokens:
+        if len(token) > 4 and token in lowered:
+            score += 1
+    return score
+
+
+def _fetch_candidates(query_category: str | None) -> list[dict]:
+    """Fetch candidate rows from Supabase. Returns [] on any problem."""
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        return []
+
+    params = {
+        "select": "id,content,category,document_id",
+        "limit": str(CANDIDATE_LIMIT),
+    }
+    if query_category:
+        params["category"] = "eq." + str(query_category)
+
+    try:
+        response = httpx.get(
+            SUPABASE_URL + "/rest/v1/chunks",
+            headers=_headers(),
+            params=params,
+            timeout=15,
+        )
+        if response.status_code != 200:
+            return []
+        rows = response.json()
+        if not isinstance(rows, list):
+            return []
+        return [
+            {
+                "id": row.get("id"),
+                "content": row.get("content") or "",
+                "category": row.get("category"),
+                "document_id": row.get("document_id"),
+            }
+            for row in rows
+            if row.get("content")
+        ]
+    except Exception:
+        return []
+
+
+NAV_MARKERS = (
+    "home", "about us", "contact us", "vision & mission", "iqac", "placement cell",
+    "nirf", "blog", "faculty", "student", "download", "quick links", "more",
+    "apply now", "enquire now", "facebook", "instagram", "youtube",
 )
 
-headers = {
-    "apikey": supabase_key,
-    "Authorization": "Bearer " + supabase_key,
-    "Content-Type": "application/json",
-}
 
-# Mock data for when DB is unavailable (P1 not fully complete)
-MOCK_CHUNKS = {
-    "fees": [
-        {"id": "fee_001", "content": "B.K. Birla College fees structure: B.Com \u20b915,000/year, B.Sc \u20b918,000/year, B.A \u20b912,000/year. Fees include tuition, library, and exam charges. Payment due by 15th of each semester.", "category": "fees"},
-        {"id": "fee_002", "content": "Additional charges: hostel accommodation \u20b98,000/semester, library deposit \u20b92,000 (refundable), examination fees \u20b91,200 per semester. Concession available for meritorious students.", "category": "fees"},
-        {"id": "fee_003", "content": "Fee payment modes: Net banking, UPI, demand draft, or cash at college counter. Late fee of \u20b9500 applicable if not paid by due date.", "category": "fees"},
-    ],
-    "admission": [
-        {"id": "adm_001", "content": "Admission open for B.A, B.Com, B.Sc programs for the 2024-25 academic year. Eligibility: Minimum 50% in Class 12/equivalent. Entrance exam not required for most programs.", "category": "admission"},
-        {"id": "adm_002", "content": "Application process: Online application at bkbck.edu.in/admission. Required documents: Marksheet, Transfer Certificate, Caste certificate (if applicable), Passport photos.", "category": "admission"},
-        {"id": "adm_003", "content": "Admission dates: Online portal opens June 1. First merit list July 15. Admission deadline August 15. Late admissions accepted with late fee up to September 30.", "category": "admission"},
-    ],
-    "exam": [
-        {"id": "exam_001", "content": "Exam schedule: End-semester exams in December (Winter) and April/May (Summer). Theory exams 3 hours, practicals 2-3 hours. Time tables published 2 weeks before exams.", "category": "exam"},
-        {"id": "exam_002", "content": "Result publication: Winter exam results in February, Summer exam results in July. Revaluation facility available within 10 days of result publication. Answer sheet viewing facility available on request.", "category": "exam"},
-        {"id": "exam_003", "content": "Attendance requirement: Minimum 75% attendance required to appear for exams. Condonation facility: up to 10% shortfall with a fee of \u20b91,000 per subject.", "category": "exam"},
-    ],
-}
+def _is_navigation(content: str) -> bool:
+    lowered = content.lower()
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    if not lines:
+        return False
+    avg_length = sum(len(line) for line in lines) / len(lines)
+    distinct_markers = sum(1 for marker in NAV_MARKERS if marker in lowered)
+    return distinct_markers >= 4 and avg_length < 25
 
 
-def retrieve(query_category: str = None, match_count: int = 4) -> list[dict]:
+PROCEDURAL_MARKERS = ("step", "click", "register", "process", "procedure", "form", "submit", "login")
+
+def _rank_score(question: str, content: str) -> int:
+    score = score_chunk(question, content)
+    if _is_navigation(content):
+        score -= 10
+    lowered = content.lower()
+    if any(re.search(r"\b" + re.escape(marker) + r"\b", lowered) for marker in PROCEDURAL_MARKERS):
+        score += 2
+    return score
+
+def _similar(left: str, right: str, threshold: float = 0.55) -> bool:
+    """Cheap shingle-overlap check used to drop near-duplicate menu blocks."""
+    a = left[:600].lower()
+    b = right[:600].lower()
+    if abs(len(a) - len(b)) > 250:
+        return False
+    shingles_a = {a[i:i + 4] for i in range(0, max(0, len(a) - 3))}
+    shingles_b = {b[i:i + 4] for i in range(0, max(0, len(b) - 3))}
+    if not shingles_a or not shingles_b:
+        return False
+    overlap = len(shingles_a & shingles_b) / min(len(shingles_a), len(shingles_b))
+    return overlap >= threshold
+
+
+def _diverse_top(ranked: list[dict], match_count: int) -> list[dict]:
+    """Pick the best chunk from each document first, then fill from the rest.
+
+    Chunks are 500-character windows, so several top-ranked windows often come
+    from the same navigation block of the same page. Spreading the selection
+    across documents, and skipping near-duplicate menu text, gives the LLM
+    broader context instead of three copies of the same sidebar.
     """
-    Retrieve chunks from Supabase via direct REST API (with Mock Mode fallback).
-    
-    Priority: 1) Try Supabase DB 2) Fall back to Mock Mode if DB unavailable
-    
-    Args:
-        query_category: category to filter by (e.g., "fees", "exam", None for all)
-        match_count: how many chunks to return
-    
-    Returns:
-        List of dicts with: id, content, category
+    selected: list[dict] = []
+    seen_documents: set = set()
+
+    for chunk in ranked:
+        document = chunk.get("document_id")
+        if document in seen_documents:
+            continue
+        content = chunk.get("content", "")
+        if any(_similar(content, picked.get("content", "")) for picked in selected):
+            continue
+        selected.append(chunk)
+        seen_documents.add(document)
+        if len(selected) == match_count:
+            return selected
+
+    for chunk in ranked:
+        if chunk in selected:
+            continue
+        selected.append(chunk)
+        if len(selected) == match_count:
+            break
+
+    return selected
+
+
+def retrieve(
+    question: str = "",
+    query_category: str | None = None,
+    match_count: int = DEFAULT_MATCH_COUNT,
+) -> list[dict]:
+    """Return the most relevant chunks for a question.
+
+    Ranking is category filter -> lexical overlap -> stable order. If the
+    requested category has no rows, the search falls back to all categories.
     """
-    # Try Supabase DB first
-    try:
-        base_url = supabase_url + "/rest/v1/chunks"
-        params = "?select=id,content,category"
-        if query_category:
-            params += "&category=eq." + str(query_category)
-        params += "&limit=" + str(match_count)
-        url = base_url + params
-        
-        resp = httpx.get(url, headers=headers, timeout=10)
-        
-        # Check if we got actual data (non-empty response)
-        if resp.status_code == 200:
-            data = resp.json()
-            if data and len(data) > 0:
-                chunks = []
-                for row in data:
-                    chunks.append({
-                        "id": row.get("id"),
-                        "content": row.get("content"),
-                        "category": row.get("category"),
-                    })
-                return chunks
-        
-        # If DB returned empty or error, fall through to Mock Mode
-        raise Exception("DB empty or error")
+    candidates = _fetch_candidates(query_category)
+    if not candidates and query_category:
+        candidates = _fetch_candidates(None)
+    if not candidates:
+        return []
 
-    except Exception:
-        pass
+    if question.strip():
+        ranked = sorted(
+            candidates,
+            key=lambda chunk: _rank_score(question, chunk.get("content", "")),
+            reverse=True,
+        )
+        relevant = [c for c in ranked if _rank_score(question, c.get("content", "")) > 0]
+        # Keep a ranked tail so an unusual phrasing still returns context.
+        if not relevant:
+            relevant = ranked
+        candidates = relevant
 
-    # Fall back to Mock Mode (DB unavailable / P1 not complete)
-    print("DB unavailable -> using Mock Mode data for retrieval")
-    
-    # Get mock chunks for the requested category
-    category_chunks = MOCK_CHUNKS.get(query_category, MOCK_CHUNKS["fees"])
-    # Return up to match_count chunks (filter by category if specified)
-    if query_category:
-        chunks = [c for c in category_chunks if c.get("category") == query_category]
-    else:
-        chunks = category_chunks[:]
-    return chunks[:match_count]
+    return _diverse_top(candidates, match_count)
 
 
 if __name__ == "__main__":
-    # Test with fees category (Mock Mode since DB has 0 chunks)
-    results = retrieve(query_category="fees", match_count=2)
-    print("Retrieval test (fees, Mock Mode): " + str(len(results)) + " chunks found")
-    for r in results:
-        c = (r.get("content", "") or "")[:80] or "(empty)"
-        cat = r.get("category", "unknown") or "unknown"
-        print("   - " + c + " (category: " + cat + ")")
-    
-    # Test without category filter
-    results2 = retrieve(query_category=None, match_count=2)
-    print("Retrieval test (all, Mock Mode): " + str(len(results2)) + " chunks found")
-    for r in results2:
-        c = (r.get("content", "") or "")[:80] or "(empty)"
-        cat = r.get("category", "unknown") or "unknown"
-        print("   - " + c + " (category: " + cat + ")")
+    for q in ["What are the fees for B.Com?", "exam timetable kab aaega?"]:
+        results = retrieve(question=q, query_category=None, match_count=2)
+        print("Q:", q, "->", len(results), "chunks")
+        for item in results:
+            print("   -", (item.get("content") or "")[:80], "| category:", item.get("category"))

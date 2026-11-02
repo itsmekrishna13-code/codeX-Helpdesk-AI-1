@@ -1,34 +1,28 @@
-"""llm.py — Groq primary LLM call with Gemini fallback."""
+"""llm.py — Groq primary LLM call with Groq secondary and Gemini fallback."""
 
 import os
+
 import httpx
 from dotenv import load_dotenv
 
-load_dotenv(r"D:\Srujan hackathon\codeX\backend\.env")
+# Resolve .env relative to the repo, never a machine-specific absolute path.
+load_dotenv()
 
 groq_key = os.environ.get("GROQ_API_KEY", "")
 gemini_key = os.environ.get("GEMINI_API_KEY", "")
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
+# Second Groq model — separate rate-limit bucket, used before the Gemini fallback.
+GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
 
 
-def call_groq(prompt: str, max_tokens: int = 512) -> dict:
-    """
-    Call Groq API (primary LLM).
-    
-    Args:
-        prompt: The prompt to send to LLM
-        max_tokens: Maximum tokens to generate
-    
-    Returns:
-        dict: { "text": str, "provider": "groq", "status": "ok" | "error" }
-    """
+def _groq_request(prompt: str, max_tokens: int, model: str) -> dict:
     if not groq_key:
         return {"text": "", "provider": "groq", "status": "error", "reason": "no_api_key"}
-    
+
     try:
         resp = httpx.post(
             GROQ_URL,
@@ -37,7 +31,7 @@ def call_groq(prompt: str, max_tokens: int = 512) -> dict:
                 "Content-Type": "application/json",
             },
             json={
-                "model": GROQ_MODEL,
+                "model": model,
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_tokens,
                 "temperature": 0.3,
@@ -49,29 +43,36 @@ def call_groq(prompt: str, max_tokens: int = 512) -> dict:
             message = data.get("choices", [{}])[0].get("message", {})
             text = (message.get("content") or "").strip()
             if not text:
-                reason = "empty_content finish_reason=" + str(data.get("choices", [{}])[0].get("finish_reason", "unknown"))
+                reason = "empty_content finish_reason=" + str(
+                    data.get("choices", [{}])[0].get("finish_reason", "unknown")
+                )
                 print("Groq response error: " + reason)
                 return {"text": "", "provider": "groq", "status": "error", "reason": reason}
-            return {"text": text, "provider": "groq", "status": "ok"}
-        else:
-            reason = str(resp.status_code) + " " + resp.text[:200]
-            print("Groq HTTP error: " + reason)
-            return {"text": "", "provider": "groq", "status": "error", "reason": reason}
+            provider = "groq" if model == GROQ_MODEL else "groq-secondary"
+            return {"text": text, "provider": provider, "status": "ok"}
+
+        reason = str(resp.status_code) + " " + resp.text[:200]
+        print("Groq HTTP error (" + model + "): " + reason)
+        return {"text": "", "provider": "groq", "status": "error", "reason": reason}
     except Exception as e:
         return {"text": "", "provider": "groq", "status": "error", "reason": str(e)[:200]}
 
 
+def call_groq(prompt: str, max_tokens: int = 512) -> dict:
+    """Call the primary Groq model."""
+    return _groq_request(prompt, max_tokens, GROQ_MODEL)
+
+
+def call_groq_secondary(prompt: str, max_tokens: int = 512) -> dict:
+    """Call the secondary Groq model (separate TPM bucket)."""
+    result = _groq_request(prompt, max_tokens, GROQ_FALLBACK_MODEL)
+    if result["status"] == "ok":
+        result["provider"] = "groq-secondary"
+    return result
+
+
 def call_gemini(prompt: str, max_tokens: int = 512) -> dict:
-    """
-    Call Gemini API (fallback LLM).
-    
-    Args:
-        prompt: The prompt to send to LLM
-        max_tokens: Maximum tokens to generate
-    
-    Returns:
-        dict: { "text": str, "provider": "gemini", "status": "ok" | "error" }
-    """
+    """Call Gemini (final fallback)."""
     if not gemini_key:
         return {"text": "", "provider": "gemini", "status": "error", "reason": "no_api_key"}
     
@@ -97,33 +98,30 @@ def call_gemini(prompt: str, max_tokens: int = 512) -> dict:
 
 
 def call_llm(prompt: str, max_tokens: int = 512) -> dict:
+    """Call the LLM chain: Groq primary -> Groq secondary -> Gemini.
+
+    Returns status "error" with empty text when every provider fails, so the
+    caller can show an honest "service busy" message instead of a fake answer.
     """
-    Call LLM with priority: Groq -> Gemini fallback.
-    
-    Args:
-        prompt: The prompt to send to LLM
-        max_tokens: Maximum tokens to generate
-    
-    Returns:
-        dict: { "text": str, "provider": "groq" | "gemini", "status": "ok" | "error" }
-    """
-    # Try Groq first
     result = call_groq(prompt, max_tokens)
     if result["status"] == "ok":
         return result
-    
-    # Fall back to Gemini
-    print("Groq failed -> trying Gemini")
+
+    print("Groq primary failed -> trying Groq secondary")
+    result = call_groq_secondary(prompt, max_tokens)
+    if result["status"] == "ok":
+        return result
+
+    print("Groq secondary failed -> trying Gemini")
     result = call_gemini(prompt, max_tokens)
     if result["status"] == "ok":
         return result
-    
-    # Both failed
+
     return {
-        "text": "I'm sorry, I couldn't get a response from the AI. Please try again.",
+        "text": "",
         "provider": "none",
         "status": "error",
-        "reason": "both_providers_failed",
+        "reason": "all_providers_failed",
     }
 
 
