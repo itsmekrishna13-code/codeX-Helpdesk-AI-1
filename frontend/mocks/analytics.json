@@ -1,0 +1,25 @@
+{
+  "total_questions": 1284,
+  "unanswered_rate": 0.07,
+  "feedback_up": 412,
+  "feedback_down": 38,
+  "eval_accuracy": 0.9,
+  "avg_latency_ms": 2100,
+  "daily": [
+    { "date": "2026-10-24", "count": 142 },
+    { "date": "2026-10-25", "count": 118 },
+    { "date": "2026-10-26", "count": 176 },
+    { "date": "2026-10-27", "count": 203 },
+    { "date": "2026-10-28", "count": 188 },
+    { "date": "2026-10-29", "count": 231 },
+    { "date": "2026-10-30", "count": 226 }
+  ],
+  "by_category": [
+    { "category": "Admissions", "count": 410 },
+    { "category": "Fees", "count": 296 },
+    { "category": "Exams", "count": 268 },
+    { "category": "Timetable", "count": 164 },
+    { "category": "Events", "count": 96 },
+    { "category": "Other", "count": 50 }
+  ]
+}

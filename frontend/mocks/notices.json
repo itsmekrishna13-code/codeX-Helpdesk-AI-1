@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "title": "Semester exam time table released",
+    "date": "2026-10-24",
+    "category": "Exams",
+    "link": "https://example.com/notice-1",
+    "title_hi": "सेमेस्टर परीक्षा की समय-सारणी जारी",
+    "title_mr": "सेमिस्टर परीक्षेचे वेळापत्रक जाहीर"
+  },
+  {
+    "id": 2,
+    "title": "Last date for exam form submission extended",
+    "date": "2026-10-20",
+    "category": "Exams",
+    "link": "https://example.com/notice-2",
+    "title_hi": "परीक्षा फ़ॉर्म जमा करने की अंतिम तिथि बढ़ाई गई",
+    "title_mr": "परीक्षा अर्ज सादर करण्याची शेवटची तारीख वाढवली"
+  },
+  {
+    "id": 3,
+    "title": "Second merit list for first-year admissions",
+    "date": "2026-10-15",
+    "category": "Admissions",
+    "link": "https://example.com/notice-3",
+    "title_hi": "प्रथम वर्ष एडमिशन की दूसरी मेरिट लिस्ट",
+    "title_mr": "प्रथम वर्ष प्रवेशाची दुसरी गुणवत्ता यादी"
+  },
+  {
+    "id": 4,
+    "title": "Fee payment window for second instalment",
+    "date": "2026-10-10",
+    "category": "Fees",
+    "link": null,
+    "title_hi": "दूसरी किस्त की फीस भरने की अवधि",
+    "title_mr": "दुसऱ्या हप्त्याची फी भरण्याचा कालावधी"
+  },
+  {
+    "id": 5,
+    "title": "Cultural festival volunteer registration",
+    "date": "2026-10-05",
+    "category": "Events",
+    "link": "https://example.com/notice-5",
+    "title_hi": "सांस्कृतिक उत्सव के लिए स्वयंसेवक पंजीकरण",
+    "title_mr": "सांस्कृतिक महोत्सवासाठी स्वयंसेवक नोंदणी"
+  },
+  {
+    "id": 6,
+    "title": "Library timings during exam period",
+    "date": "2026-09-28",
+    "category": "General",
+    "link": null,
+    "title_hi": "परीक्षा अवधि में पुस्तकालय का समय",
+    "title_mr": "परीक्षा कालावधीतील ग्रंथालयाची वेळ"
+  }
+]
