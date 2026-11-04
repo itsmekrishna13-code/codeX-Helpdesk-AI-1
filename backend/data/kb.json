@@ -4,7 +4,7 @@
     "category": "courses",
     "title": "B.Sc. Data Science (Undergraduate)",
     "aliases": ["BSc Data Science", "Data Science", "BSc Data Science UG"],
-    "text": "The B.Sc. Data Science is a three-year undergraduate programme covering mathematics, statistics and computer science with data analysis and machine-intelligence coursework. It is a bachelor's level programme.",
+    "text": "The B.Sc. Data Science is a three-year undergraduate programme covering mathematics, statistics and computer science with data analysis and machine-intelligence coursework. It is a bachelor's level programme. B.Sc. Data Science has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -12,7 +12,7 @@
     "category": "courses",
     "title": "B.Sc. Information Technology (Undergraduate)",
     "aliases": ["BSc IT", "Information Technology", "BSc Information Technology"],
-    "text": "The B.Sc. Information Technology is a three-year undergraduate programme covering information systems, software development and database technology. Admission is merit based on the higher-secondary examination.",
+    "text": "The B.Sc. Information Technology is a three-year undergraduate programme covering information systems, software development and database technology. Admission is merit based on the higher-secondary examination. B.Sc. Information Technology has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -20,7 +20,7 @@
     "category": "courses",
     "title": "B.Sc. Computer Science (Undergraduate)",
     "aliases": ["BSc CS", "Computer Science", "BSc Computer Science"],
-    "text": "The B.Sc. Computer Science is a three-year undergraduate programme covering programming, algorithms, systems and software design. Admission is merit based on the higher-secondary examination.",
+    "text": "The B.Sc. Computer Science is a three-year undergraduate programme covering programming, algorithms, systems and software design. Admission is merit based on the higher-secondary examination. B.Sc. Computer Science has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -28,7 +28,7 @@
     "category": "courses",
     "title": "B.Sc. Physics (Undergraduate)",
     "aliases": ["BSc Physics", "Physics", "BSc General Science Physics"],
-    "text": "The B.Sc. Physics is a three-year undergraduate programme covering classical and modern physics, mathematics and laboratory science.",
+    "text": "The B.Sc. Physics is a three-year undergraduate programme covering classical and modern physics, mathematics and laboratory science. B.Sc. Physics has 40 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -36,7 +36,7 @@
     "category": "courses",
     "title": "B.Sc. Chemistry (Undergraduate)",
     "aliases": ["BSc Chemistry", "Chemistry", "BSc General Science Chemistry"],
-    "text": "The B.Sc. Chemistry is a three-year undergraduate programme covering organic, inorganic, physical and analytical chemistry with laboratory work.",
+    "text": "The B.Sc. Chemistry is a three-year undergraduate programme covering organic, inorganic, physical and analytical chemistry with laboratory work. B.Sc. Chemistry has 40 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -44,7 +44,7 @@
     "category": "courses",
     "title": "B.Sc. Mathematics (Undergraduate)",
     "aliases": ["BSc Maths", "BSc Mathematics", "Mathematics"],
-    "text": "The B.Sc. Mathematics is a three-year undergraduate programme covering pure and applied mathematics, statistics and computing.",
+    "text": "The B.Sc. Mathematics is a three-year undergraduate programme covering pure and applied mathematics, statistics and computing. B.Sc. Mathematics has 40 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -52,7 +52,7 @@
     "category": "courses",
     "title": "B.Com (Undergraduate)",
     "aliases": ["Bachelor of Commerce", "BCom", "B.Com.", "B.Com Accounting"],
-    "text": "The B.Com is a three-year undergraduate commerce programme covering accounting, finance, economics and business management.",
+    "text": "The B.Com is a three-year undergraduate commerce programme covering accounting, finance, economics and business management. B.Com (Bachelor of Commerce) has 120 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -60,7 +60,7 @@
     "category": "courses",
     "title": "B.Com Accounting and Finance (Undergraduate)",
     "aliases": ["BCom Acc and Fin", "B.Com Accounting & Finance", "Accounting and Finance"],
-    "text": "The B.Com Accounting and Finance is a three-year undergraduate programme covering accounting, financial reporting and management finance.",
+    "text": "The B.Com Accounting and Finance is a three-year undergraduate programme covering accounting, financial reporting and management finance. B.Com Accounting and Finance has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -68,7 +68,7 @@
     "category": "courses",
     "title": "B.M.S. (Undergraduate)",
     "aliases": ["BMS", "Bachelor of Management Studies", "Management Studies"],
-    "text": "The B.M.S. or Bachelor of Management Studies is a three-year undergraduate management programme covering business organisation, marketing and operations.",
+    "text": "The B.M.S. or Bachelor of Management Studies is a three-year undergraduate management programme covering business organisation, marketing and operations. B.M.S. has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -76,7 +76,7 @@
     "category": "courses",
     "title": "B.B.A. (Undergraduate)",
     "aliases": ["BBA", "Bachelor of Business Administration", "Business Administration"],
-    "text": "The B.B.A. or Bachelor of Business Administration is a three-year undergraduate management programme covering general management, business analytics and entrepreneurship.",
+    "text": "The B.B.A. or Bachelor of Business Administration is a three-year undergraduate management programme covering general management, business analytics and entrepreneurship. B.B.A. has 60 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -84,7 +84,7 @@
     "category": "courses",
     "title": "B.A. (Undergraduate)",
     "aliases": ["Bachelor of Arts", "BA", "B.A. English", "B.A. Economics", "B.A. Psychology", "B.A. Political Science"],
-    "text": "The B.A. is a three-year undergraduate humanities programme. Specialisations include English, Economics, Psychology and Political Science, each with its own subject combination.",
+    "text": "The B.A. is a three-year undergraduate humanities programme. Specialisations include English, Economics, Psychology and Political Science, each with its own subject combination. B.A. has 120 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -92,7 +92,7 @@
     "category": "courses",
     "title": "M.Sc. Data Science (Postgraduate)",
     "aliases": ["MSc Data Science", "M.Sc. Data Science", "Postgraduate Data Science"],
-    "text": "The M.Sc. Data Science is a two-year postgraduate programme covering statistics, machine learning and data engineering.",
+    "text": "The M.Sc. Data Science is a two-year postgraduate programme covering statistics, machine learning and data engineering. M.Sc. Data Science has 30 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -100,7 +100,7 @@
     "category": "courses",
     "title": "M.Sc. Information Technology (Postgraduate)",
     "aliases": ["MSc IT", "M.Sc. Information Technology", "Postgraduate Information Technology"],
-    "text": "The M.Sc. Information Technology is a two-year postgraduate programme covering applied computing, data systems and software engineering.",
+    "text": "The M.Sc. Information Technology is a two-year postgraduate programme covering applied computing, data systems and software engineering. M.Sc. Information Technology has 30 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -108,7 +108,7 @@
     "category": "courses",
     "title": "M.Com (Postgraduate)",
     "aliases": ["MCom", "M.Com.", "Master of Commerce"],
-    "text": "The M.Com is a two-year postgraduate commerce programme covering advanced accounting, finance and management.",
+    "text": "The M.Com is a two-year postgraduate commerce programme covering advanced accounting, finance and management. M.Com has 40 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -116,7 +116,7 @@
     "category": "courses",
     "title": "M.A. English (Postgraduate)",
     "aliases": ["MA English", "M.A. English", "Master of English"],
-    "text": "The M.A. English is a two-year postgraduate humanities programme covering literature, linguistics and research methods.",
+    "text": "The M.A. English is a two-year postgraduate humanities programme covering literature, linguistics and research methods. M.A. English has 30 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -124,7 +124,7 @@
     "category": "courses",
     "title": "Diploma in Digital Marketing",
     "aliases": ["Digital Marketing Diploma", "PG Diploma Digital Marketing"],
-    "text": "The Diploma in Digital Marketing is a short-term diploma covering online advertising, social media marketing, content and analytics.",
+    "text": "The Diploma in Digital Marketing is a short-term diploma covering online advertising, social media marketing, content and analytics. Diploma in Digital Marketing has 30 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -132,7 +132,7 @@
     "category": "courses",
     "title": "Certificate in AI Basics",
     "aliases": ["AI Basics Certificate", "Artificial Intelligence Basics", "AI Certificate"],
-    "text": "The Certificate in AI Basics is an introductory certificate covering artificial intelligence concepts, machine learning fundamentals and responsible AI use.",
+    "text": "The Certificate in AI Basics is an introductory certificate covering artificial intelligence concepts, machine learning fundamentals and responsible AI use. Certificate in AI Basics has 40 seats per year.",
     "source": "Sample University - college website"
   },
   {
@@ -372,7 +372,7 @@
     "category": "campus",
     "title": "Campus Facilities",
     "aliases": ["Facilities", "Campus Facilities", "Infrastructure"],
-    "text": "The campus spreads over 20 acres with 72 classrooms of which 50 percent are smart classrooms, plus a well-equipped central library with IT infrastructure.",
+    "text": "The campus spreads over 20 acres with 72 classrooms of which 50 percent are smart classrooms, plus a well-equipped central library with IT infrastructure. Campus facilities include: Campus Wi-Fi available, Hostel available.",
     "source": "Sample University - campus"
   },
   {
@@ -380,7 +380,7 @@
     "category": "campus",
     "title": "Student Clubs and Activities",
     "aliases": ["Clubs", "Student Clubs", "Extracurricular"],
-    "text": "Co-curricular activities include NCC, national service, sports, the Centre for Yoga and Philosophy, Rotract Club and cultural clubs.",
+    "text": "Co-curricular activities include 8 student clubs: NCC, National Service Scheme (NSS), Sports Club, Centre for Yoga and Philosophy, Rotaract Club, Cultural Club, Debating Club and Robotics and Coding Club.",
     "source": "Sample University - campus"
   },
   {
@@ -388,7 +388,7 @@
     "category": "campus",
     "title": "Helpdesk Contact",
     "aliases": ["College Office", "Helpdesk", "Contact Office"],
-    "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base.",
+    "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base. Helpdesk contact number: +91 00000 00000. Email: info@sampleuniversity.example. Office hours: Monday to Saturday, 9 AM to 5 PM.",
     "source": "Sample University - contact"
   },
   {
