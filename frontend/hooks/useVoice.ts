@@ -45,9 +45,9 @@ export function useVoice() {
   useEffect(() => {
     const w = window as any;
     hasBrowserSR.current = Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
-    hasRecorder.current = Boolean(navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined");
+    hasRecorder.current = Boolean((navigator as any).mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined");
     setSupported(hasBrowserSR.current || (TRANSCRIBE_ENABLED && hasRecorder.current));
-    setCanSpeak("speechSynthesis" in window);
+    setCanSpeak(Boolean((window as any).speechSynthesis));
     return () => {
       rec.current?.abort?.();
       cleanup.current();

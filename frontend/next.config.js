@@ -15,7 +15,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://images.pexels.com",
   "font-src 'self' data:",
   `connect-src 'self' ${api}${isDev ? " ws:" : ""}`,
   "object-src 'none'",
@@ -25,6 +25,9 @@ const csp = [
 ].join("; ");
 
 module.exports = {
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "images.pexels.com" }],
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: {
