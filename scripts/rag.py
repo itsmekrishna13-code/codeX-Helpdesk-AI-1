@@ -4,6 +4,9 @@ import os
 import re
 import sys
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # Add scripts directory to path
 sys.path.insert(0, os.path.dirname(__file__))
 

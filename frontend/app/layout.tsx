@@ -6,7 +6,6 @@ import { Providers } from "@/context/Providers";
 import { ErrorBoundary } from "@/components/feedback/ErrorBoundary";
 import { StatusBanner } from "@/components/feedback/StatusBanner";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { brand } from "@/lib/brand";
 import { APP_NAME, COLLEGE_NAME } from "@/lib/constants";
 
@@ -45,7 +44,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <Providers>
-          <Navbar />
           <StatusBanner />
           <main id="main" className="flex-1">
             <ErrorBoundary>{children}</ErrorBoundary>

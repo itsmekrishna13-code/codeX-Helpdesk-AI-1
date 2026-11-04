@@ -32,7 +32,7 @@ export interface Brand {
   topLinks: BrandLink[];
   nav: BrandLink[];
   applyLink?: BrandLink;
-  facts: { value: string; label: string }[];
+  facts: { value: string | number; label: string }[];
   quickLinks: { title: string; body: string; href: string }[];
   overviewTitle?: string;
   overview: string[];

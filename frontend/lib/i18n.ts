@@ -36,7 +36,7 @@ const en = {
   "chat.greetMorning": "Good morning!",
   "chat.greetAfternoon": "Good afternoon!",
   "chat.greetEvening": "Good evening!",
-  "chat.welcome": "Welcome to the {college} helpdesk. How can I help you today?",
+  "chat.welcome": "Welcome to the Sample University helpdesk. How can I help you today?",
   "chat.placeholder": "Ask me anything...",
   "chat.send": "Send",
   "chat.stop": "Stop",

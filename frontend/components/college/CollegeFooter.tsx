@@ -15,9 +15,9 @@ function A({ link }: { link: BrandLink }) {
 
 export function CollegeFooter() {
   const { t } = useLanguage();
-  const host = brand.site ? new URL(brand.site).hostname : "";
+  const host = brand.site && brand.site.startsWith("http") ? new URL(brand.site).hostname : "";
   return (
-    <footer className="mt-20 bg-brand text-on-brand">
+    <footer id="footer" className="mt-20 bg-brand text-on-brand">
       <div className="flex h-1.5" aria-hidden>
         <span className="flex-1 bg-brand" />
         <span className="w-24 bg-accent sm:w-40" />
@@ -36,7 +36,7 @@ export function CollegeFooter() {
             <div key={g.title}>
               <h2 className="font-semibold">{g.title}</h2>
               <ul className="mt-3 space-y-2 text-sm opacity-90">
-                {g.links.map((l) => <li key={l.href}><A link={l} /></li>)}
+                {g.links.map((l, i) => <li key={`${g.title}-${l.label}-${i}`}><A link={l} /></li>)}
               </ul>
             </div>
           ))}
@@ -55,7 +55,7 @@ export function CollegeFooter() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-on-brand/25 pt-6 text-sm">
           <ul className="flex flex-wrap gap-5">
-            {brand.social.map((s) => <li key={s.href}><A link={s} /></li>)}
+            {brand.social.map((s, i) => <li key={`social-${s.label}-${i}`}><A link={s} /></li>)}
           </ul>
           <p className="max-w-xl opacity-80">
             {t("chat.disclaimer")} This helpdesk is a student-built assistant. Official information is on {host}.

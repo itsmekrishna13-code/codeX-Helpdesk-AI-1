@@ -83,6 +83,18 @@ html[lang="hi"] body, html[lang="mr"] body { line-height: 1.75; }
   vertical-align: text-bottom; background: rgb(var(--brand)); animation: caret 1s steps(1) infinite;
 }
 
+/* College landing animations (scoped via .college-site usage) */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes scroll-up { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+@keyframes kenburns { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+.animate-marquee { animation: marquee 30s linear infinite; }
+.animate-marquee-reverse { animation: marquee-reverse 30s linear infinite; }
+.animate-scroll-up { animation: scroll-up 25s linear infinite; }
+.animate-kenburns { animation: kenburns 20s ease-in-out infinite alternate; }
+.college-site .animate-marquee:hover,
+.college-site .animate-marquee-reverse:hover,
+.college-site .animate-scroll-up:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .animate-marquee, .animate-marquee-reverse, .animate-scroll-up, .animate-kenburns { animation: none; }
 }
