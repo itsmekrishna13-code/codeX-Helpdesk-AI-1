@@ -2,6 +2,8 @@
 
 import re
 
+FALLBACK_ANSWER = "I don't have information about that in the university database. Please contact the college office for assistance."
+
 
 def validate_input(question: str, max_chars: int = 500) -> dict:
     """
@@ -55,7 +57,7 @@ def check_guardrail(answer: str, sources: list[dict]) -> dict:
         return {
             "passed": False,
             "reason": "No relevant sources found",
-            "fallback_answer": "I don't have information about that in the college database. Please contact the college office for assistance.",
+            "fallback_answer": FALLBACK_ANSWER,
         }
     
     # Check if LLM said "I don't know" — allow it

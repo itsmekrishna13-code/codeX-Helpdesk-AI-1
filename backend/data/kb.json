@@ -1,0 +1,410 @@
+[
+  {
+    "id": "kb_courses_ug_bsc_data_science",
+    "category": "courses",
+    "title": "B.Sc. Data Science (Undergraduate)",
+    "aliases": ["BSc Data Science", "Data Science", "BSc Data Science UG"],
+    "text": "The B.Sc. Data Science is a three-year undergraduate programme covering mathematics, statistics and computer science with data analysis and machine-intelligence coursework. It is a bachelor's level programme.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ug_bsc_information_technology",
+    "category": "courses",
+    "title": "B.Sc. Information Technology (Undergraduate)",
+    "aliases": ["BSc IT", "Information Technology", "BSc Information Technology"],
+    "text": "The B.Sc. Information Technology is a three-year undergraduate programme covering information systems, software development and database technology. Admission is merit based on the higher-secondary examination.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ug_bsc_computer_science",
+    "category": "courses",
+    "title": "B.Sc. Computer Science (Undergraduate)",
+    "aliases": ["BSc CS", "Computer Science", "BSc Computer Science"],
+    "text": "The B.Sc. Computer Science is a three-year undergraduate programme covering programming, algorithms, systems and software design. Admission is merit based on the higher-secondary examination.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ug_bsc_physics",
+    "category": "courses",
+    "title": "B.Sc. Physics (Undergraduate)",
+    "aliases": ["BSc Physics", "Physics", "BSc General Science Physics"],
+    "text": "The B.Sc. Physics is a three-year undergraduate programme covering classical and modern physics, mathematics and laboratory science.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ug_bsc_chemistry",
+    "category": "courses",
+    "title": "B.Sc. Chemistry (Undergraduate)",
+    "aliases": ["BSc Chemistry", "Chemistry", "BSc General Science Chemistry"],
+    "text": "The B.Sc. Chemistry is a three-year undergraduate programme covering organic, inorganic, physical and analytical chemistry with laboratory work.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ug_bsc_mathematics",
+    "category": "courses",
+    "title": "B.Sc. Mathematics (Undergraduate)",
+    "aliases": ["BSc Maths", "BSc Mathematics", "Mathematics"],
+    "text": "The B.Sc. Mathematics is a three-year undergraduate programme covering pure and applied mathematics, statistics and computing.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_bcom",
+    "category": "courses",
+    "title": "B.Com (Undergraduate)",
+    "aliases": ["Bachelor of Commerce", "BCom", "B.Com.", "B.Com Accounting"],
+    "text": "The B.Com is a three-year undergraduate commerce programme covering accounting, finance, economics and business management.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_bcom_accounting_finance",
+    "category": "courses",
+    "title": "B.Com Accounting and Finance (Undergraduate)",
+    "aliases": ["BCom Acc and Fin", "B.Com Accounting & Finance", "Accounting and Finance"],
+    "text": "The B.Com Accounting and Finance is a three-year undergraduate programme covering accounting, financial reporting and management finance.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_bms",
+    "category": "courses",
+    "title": "B.M.S. (Undergraduate)",
+    "aliases": ["BMS", "Bachelor of Management Studies", "Management Studies"],
+    "text": "The B.M.S. or Bachelor of Management Studies is a three-year undergraduate management programme covering business organisation, marketing and operations.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_bba",
+    "category": "courses",
+    "title": "B.B.A. (Undergraduate)",
+    "aliases": ["BBA", "Bachelor of Business Administration", "Business Administration"],
+    "text": "The B.B.A. or Bachelor of Business Administration is a three-year undergraduate management programme covering general management, business analytics and entrepreneurship.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ba",
+    "category": "courses",
+    "title": "B.A. (Undergraduate)",
+    "aliases": ["Bachelor of Arts", "BA", "B.A. English", "B.A. Economics", "B.A. Psychology", "B.A. Political Science"],
+    "text": "The B.A. is a three-year undergraduate humanities programme. Specialisations include English, Economics, Psychology and Political Science, each with its own subject combination.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_msc_data_science",
+    "category": "courses",
+    "title": "M.Sc. Data Science (Postgraduate)",
+    "aliases": ["MSc Data Science", "M.Sc. Data Science", "Postgraduate Data Science"],
+    "text": "The M.Sc. Data Science is a two-year postgraduate programme covering statistics, machine learning and data engineering.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_msc_information_technology",
+    "category": "courses",
+    "title": "M.Sc. Information Technology (Postgraduate)",
+    "aliases": ["MSc IT", "M.Sc. Information Technology", "Postgraduate Information Technology"],
+    "text": "The M.Sc. Information Technology is a two-year postgraduate programme covering applied computing, data systems and software engineering.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_mcom",
+    "category": "courses",
+    "title": "M.Com (Postgraduate)",
+    "aliases": ["MCom", "M.Com.", "Master of Commerce"],
+    "text": "The M.Com is a two-year postgraduate commerce programme covering advanced accounting, finance and management.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_ma_english",
+    "category": "courses",
+    "title": "M.A. English (Postgraduate)",
+    "aliases": ["MA English", "M.A. English", "Master of English"],
+    "text": "The M.A. English is a two-year postgraduate humanities programme covering literature, linguistics and research methods.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_diploma_digital_marketing",
+    "category": "courses",
+    "title": "Diploma in Digital Marketing",
+    "aliases": ["Digital Marketing Diploma", "PG Diploma Digital Marketing"],
+    "text": "The Diploma in Digital Marketing is a short-term diploma covering online advertising, social media marketing, content and analytics.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_courses_certificate_ai_basics",
+    "category": "courses",
+    "title": "Certificate in AI Basics",
+    "aliases": ["AI Basics Certificate", "Artificial Intelligence Basics", "AI Certificate"],
+    "text": "The Certificate in AI Basics is an introductory certificate covering artificial intelligence concepts, machine learning fundamentals and responsible AI use.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_admission_process",
+    "category": "admission",
+    "title": "Admission Process",
+    "aliases": ["Admission Steps", "How Admission Works", "Admission Procedure"],
+    "text": "Admission at Sample University runs in four steps: register on the student portal and submit the application, submit the required documents, wait for the merit list and verification, then pay the tuition fee.",
+    "source": "Sample University - admission office"
+  },
+  {
+    "id": "kb_admission_documents",
+    "category": "admission",
+    "title": "Required Documents for Admission",
+    "aliases": ["Documents Required", "Admission Documents", "Required Documents"],
+    "text": "Five documents are required for admission: secondary marksheet, higher-secondary marksheet, transfer certificate, character certificate and passport-size photograph. Submit them through the student portal.",
+    "source": "Sample University - admission office"
+  },
+  {
+    "id": "kb_admission_dates",
+    "category": "admission",
+    "title": "Admission 2026 Dates",
+    "aliases": ["Admission Calendar", "Admission Schedule", "2026 Admission Dates"],
+    "text": "Admission 2026 timeline: applications open 01 Jun 2026 and close 15 Jul 2026, merit list published 25 Jul 2026, tuition fee payment window 01-10 Aug 2026, later extended to 30 Nov 2026.",
+    "source": "Sample University - admission office"
+  },
+  {
+    "id": "kb_admission_fee_deadline_conflict",
+    "category": "admission",
+    "title": "Fee Deadline Conflict Resolution",
+    "aliases": ["Fee Deadline Extended", "Fee Conflict", "Admission Fee Extension"],
+    "text": "Fee deadline conflict: the tuition fee payment deadline was extended to 30 Nov 2026 per the 05 Nov 2026 notice, which takes priority over the earlier 01-10 Aug 2026 window.",
+    "source": "Sample University - admission office"
+  },
+  {
+    "id": "kb_fees_bsc",
+    "category": "fees",
+    "title": "B.Sc. Fee",
+    "aliases": ["BSc Fee", "B.Sc. Fees", "Data Science Fee", "IT Fee"],
+    "text": "The annual fee for the B.Sc. programme is ₹25,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_bcom",
+    "category": "fees",
+    "title": "B.Com Fee",
+    "aliases": ["BCom Fee", "B.Com. Fees", "Commerce Fee"],
+    "text": "The annual fee for the B.Com programme is ₹20,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_ba",
+    "category": "fees",
+    "title": "B.A. Fee",
+    "aliases": ["BA Fee", "B.A. Fees", "Humanities Fee"],
+    "text": "The annual fee for the B.A. programme is ₹18,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_bms",
+    "category": "fees",
+    "title": "B.M.S. Fee",
+    "aliases": ["BMS Fee", "B.M.S. Fees", "Management Fee"],
+    "text": "The annual fee for the B.M.S. programme is ₹30,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_msc",
+    "category": "fees",
+    "title": "M.Sc. Fee",
+    "aliases": ["MSc Fee", "M.Sc. Fees", "Postgraduate Fee"],
+    "text": "The annual fee for the M.Sc. programme is ₹35,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_ma",
+    "category": "fees",
+    "title": "M.A. Fee",
+    "aliases": ["MA Fee", "M.A. Fees", "Postgraduate Humanities Fee"],
+    "text": "The annual fee for the M.A. programme is ₹22,000.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_fees_unlisted",
+    "category": "fees",
+    "title": "Unlisted Programme Fees",
+    "aliases": ["Other Fees", "Programme Fees Not Listed", "Unlisted Fees"],
+    "text": "No fee is listed for B.Com Accounting and Finance, B.B.A., M.Com, M.Sc. Information Technology, the diploma and certificate programmes, hostel accommodation and transport. The closest general B.Com fee is ₹20,000 with a caveat; contact the college office for exact amounts.",
+    "source": "Sample University - fees office"
+  },
+  {
+    "id": "kb_faculty_computer_science",
+    "category": "faculty",
+    "title": "Computer Science Faculty",
+    "aliases": ["Computer Science Faculty", "CSE Faculty", "CS Faculty"],
+    "text": "The Computer Science faculty teaches programming, algorithms, databases and software engineering. The Information Technology faculty covers applied computing and information systems.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_information_technology",
+    "category": "faculty",
+    "title": "Information Technology Faculty",
+    "aliases": ["IT Faculty", "Information Technology Faculty", "IT Department Faculty"],
+    "text": "The Information Technology faculty covers applied computing, software development and information systems for undergraduate and postgraduate students.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_data_science",
+    "category": "faculty",
+    "title": "Data Science Faculty",
+    "aliases": ["Data Science Faculty", "DS Faculty", "Data Faculty"],
+    "text": "The Data Science faculty covers statistics, mathematics and machine learning for data analytics across undergraduate and postgraduate programmes.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_commerce_management",
+    "category": "faculty",
+    "title": "Commerce and Management Faculty",
+    "aliases": ["Commerce Faculty", "Management Faculty", "Commerce Management Faculty"],
+    "text": "The commerce and management faculty teaches accounting, finance, business and management across B.Com, B.Com Accounting and Finance, B.M.S. and B.B.A. programmes.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_humanities",
+    "category": "faculty",
+    "title": "Humanities Faculty",
+    "aliases": ["Humanities Faculty", "Arts Faculty", "BA Faculty"],
+    "text": "The humanities faculty teaches English, economics, psychology and political science for the B.A. programme and related postgraduate work.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_science",
+    "category": "faculty",
+    "title": "Science Faculty",
+    "aliases": ["Science Faculty", "Physical Science Faculty", "BSc Faculty"],
+    "text": "The science faculty teaches physics, chemistry, mathematics and biology for the B.Sc. science programmes and postgraduate science courses.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_physical_education_sports",
+    "category": "faculty",
+    "title": "Physical Education and Sports Faculty",
+    "aliases": ["Sports Faculty", "Physical Education Faculty", "PE Faculty"],
+    "text": "The physical education and sports faculty runs NCC, national service, yoga, sports coaching and physical education activities for students.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_faculty_library_research",
+    "category": "faculty",
+    "title": "Library and Research Faculty",
+    "aliases": ["Library Faculty", "Research Faculty", "Academic Support Faculty"],
+    "text": "The library and research faculty supports students with central library services, research guidance and academic support for courses and projects.",
+    "source": "Sample University - faculty office"
+  },
+  {
+    "id": "kb_notice_admission_open",
+    "category": "notices",
+    "title": "Admission Open 2026",
+    "aliases": ["Admission Notice", "Admission Open", "2026 Admission"],
+    "text": "Admission 2026 is open: applications open 01 Jun 2026 and close 15 Jul 2026, merit list published 25 Jul 2026, tuition fee payment window 01-10 Aug 2026, later extended to 30 Nov 2026.",
+    "source": "Sample University - notices"
+  },
+  {
+    "id": "kb_notice_fee_deadline_extended",
+    "category": "notices",
+    "title": "Fee Deadline Extended",
+    "aliases": ["Fee Extension Notice", "Fee Deadline Notice", "Extended Fee Date"],
+    "text": "Notice: the tuition fee payment deadline has been extended to 30 Nov 2026 per the 05 Nov 2026 notice, which takes priority over the earlier 01-10 Aug 2026 window.",
+    "source": "Sample University - notices"
+  },
+  {
+    "id": "kb_notice_exam_commencement",
+    "category": "notices",
+    "title": "NEP Exam Commencement 2026",
+    "aliases": ["Exam Commencement", "NEP Exam Start", "Winter Exam Start"],
+    "text": "The regular NEP examination for undergraduate first year and third year postgraduate batches commenced on 24 Sep 2026 in the winter session.",
+    "source": "Sample University - notices"
+  },
+  {
+    "id": "kb_notice_result_declaration",
+    "category": "notices",
+    "title": "Degree Result Declaration",
+    "aliases": ["Result Notice", "Results Declaration", "Degree Results"],
+    "text": "Degree results are declared through the results system after the examination cycle; revaluation and supplementary examinations follow the exam rules.",
+    "source": "Sample University - notices"
+  },
+  {
+    "id": "kb_notice_fee_refund_cancellation",
+    "category": "notices",
+    "title": "Fee Refund on Cancellation",
+    "aliases": ["Cancellation Refund", "Fee Refund", "Admission Cancellation"],
+    "text": "Fees for identity card, library card, admission form and prospectus, enrolment and course fees are not refundable after the academic term starts; refundable deposits are returned at cancellation.",
+    "source": "Sample University - notices"
+  },
+  {
+    "id": "kb_event_independence_day",
+    "category": "events",
+    "title": "Independence Day Flag Hoisting",
+    "aliases": ["Independence Day", "Flag Hoisting", "Independence Day Ceremony"],
+    "text": "The Independence Day flag hoisting ceremony was held on 15 Aug 2025 at the campus.",
+    "source": "Sample University - events"
+  },
+  {
+    "id": "kb_event_tech_tiq",
+    "category": "events",
+    "title": "Tech IQ Challenge",
+    "aliases": ["Tech IQ", "Tech Quiz", "Technology Quiz"],
+    "text": "The test your tech IQ event was held on 14 Aug 2025, inviting students to test and celebrate technology knowledge.",
+    "source": "Sample University - events"
+  },
+  {
+    "id": "kb_event_pantaloons",
+    "category": "events",
+    "title": "Pantaloons Campus Visit",
+    "aliases": ["Pantaloons", "Pantaloons Event", "Campus Visit"],
+    "text": "Pantaloons visited the campus for a student engagement event on 31 Jul 2025.",
+    "source": "Sample University - events"
+  },
+  {
+    "id": "kb_event_startup_clinic",
+    "category": "events",
+    "title": "Entrepreneurship Startup Clinic",
+    "aliases": ["Startup Clinic", "Startup Event", "Entrepreneurship Event"],
+    "text": "The entrepreneurship and start-up clinic session was held on 28 Jul 2025.",
+    "source": "Sample University - events"
+  },
+  {
+    "id": "kb_event_robotics_3d_printing",
+    "category": "events",
+    "title": "Robotics and 3D Printing Workshop",
+    "aliases": ["Robotics Workshop", "3D Printing", "Robotics Event"],
+    "text": "The computer science and information technology department organised a robotics and 3D-printing workshop on 25 Jul 2025.",
+    "source": "Sample University - events"
+  },
+  {
+    "id": "kb_campus_facilities",
+    "category": "campus",
+    "title": "Campus Facilities",
+    "aliases": ["Facilities", "Campus Facilities", "Infrastructure"],
+    "text": "The campus spreads over 20 acres with 72 classrooms of which 50 percent are smart classrooms, plus a well-equipped central library with IT infrastructure.",
+    "source": "Sample University - campus"
+  },
+  {
+    "id": "kb_campus_clubs",
+    "category": "campus",
+    "title": "Student Clubs and Activities",
+    "aliases": ["Clubs", "Student Clubs", "Extracurricular"],
+    "text": "Co-curricular activities include NCC, national service, sports, the Centre for Yoga and Philosophy, Rotract Club and cultural clubs.",
+    "source": "Sample University - campus"
+  },
+  {
+    "id": "kb_contact_helpdesk",
+    "category": "campus",
+    "title": "Helpdesk Contact",
+    "aliases": ["College Office", "Helpdesk", "Contact Office"],
+    "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base.",
+    "source": "Sample University - contact"
+  },
+  {
+    "id": "kb_affiliations",
+    "category": "campus",
+    "title": "Affiliations and Accreditation",
+    "aliases": ["Accreditation", "Affiliations", "Accredited"],
+    "text": "The institution is affiliated to the university system and holds approvals from AICTE, NAAC, UGC, DBT Star College, College of Excellence and NIRF, with autonomous status.",
+    "source": "Sample University - quality office"
+  },
+  {
+    "id": "kb_meta_college",
+    "category": "campus",
+    "title": "College Meta Information",
+    "aliases": ["College Info", "University Info", "Meta"],
+    "text": "Sample University is an autonomous higher education institution offering undergraduate and postgraduate programmes in arts, commerce, science, technology and management under the NEP 2020 curriculum.",
+    "source": "Sample University - office"
+  }
+]

@@ -70,3 +70,40 @@ handled, 0 errors. See `docs/EVALUATION.md` and `evals/results_local.json`.
 Submission material must use "Sample University". Real institution names must
 never appear in tracked files. Enforced by `scripts/check_anonymity.py` (CI +
 pytest).
+
+## Knowledge base (structured)
+
+The structured knowledge base lives in `backend/data/kb.json` — a JSON array of
+records, each with `id`, `category`, `title`, `aliases`, `text` and `source`.
+
+Current categories and record counts:
+
+| Category | Records |
+|---|---|
+| courses | 17 |
+| admission | 4 |
+| fees | 7 |
+| faculty | 8 |
+| notices | 5 |
+| events | 5 |
+| campus | 5 |
+
+Every record is loaded into the Supabase `chunks` table as one chunk whose content
+starts with a marker, for example `[KB: kb_fees_bcom] ...`, so re-ingests can be
+detected and skipped.
+
+### Add or update a record
+
+1. Add / edit the entry in `backend/data/kb.json` (unique `id`, allowed
+   `category`, factual `text` only — no personal data).
+2. Re-run the ingest:
+
+```bash
+py scripts/ingest_kb.py
+```
+
+### Re-ingest
+
+`scripts/ingest_kb.py` is idempotent: records whose marker already exists in the
+`chunks` table are skipped, new records are inserted, and before/after chunk
+counts are printed for verification. Run it after editing `kb.json`.

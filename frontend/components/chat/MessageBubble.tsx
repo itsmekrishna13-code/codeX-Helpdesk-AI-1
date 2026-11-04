@@ -93,7 +93,7 @@ function MessageBubbleBase({ message: m, showFollowUps, onRetry, onRate, onFollo
         </div>
       )}
 
-      {done && !!m.sources?.length && (
+      {done && !m.isFallback && !!m.sources?.length && (
         <section aria-label={t("chat.sources")}>
           <h3 className="mb-1.5 text-xs font-medium text-muted">{t("chat.sources")}</h3>
           <ul className="grid gap-2">

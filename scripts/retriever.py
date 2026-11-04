@@ -23,6 +23,16 @@ SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 CANDIDATE_LIMIT = 400
 DEFAULT_MATCH_COUNT = 5
 
+# Abbreviations -> dotted canonical form, so "BCom", "B.Com" and "B COM"
+# all normalize to the same token before scoring.
+ABBREVIATIONS = {
+    "bcom": "b.com",
+    "bsc": "b.sc",
+    "mcom": "m.com",
+    "bba": "b.b.a",
+    "mba": "m.b.a",
+}
+
 STOPWORDS = {
     "the", "a", "an", "is", "are", "was", "were", "of", "for", "to", "in", "on",
     "and", "or", "do", "does", "did", "how", "what", "when", "where", "which",
@@ -45,9 +55,15 @@ def _tokens(text: str) -> set[str]:
     """Lowercase word tokens, dropping stopwords and very short fragments.
 
     Periods are stripped first so abbreviations match their dotted forms
-    (e.g. query "BCom" matches content "B.Com")."""
+    (e.g. query "BCom" matches content "B.Com"), then known abbreviations are
+    expanded to their dotted canonical form (e.g. "BCom" -> "b.com")."""
     words = re.findall(r"[\w\u0900-\u097F]+", (text or "").lower().replace(".", ""))
-    return {w for w in words if len(w) > 2 and w not in STOPWORDS}
+    tokens = set()
+    for word in words:
+        if len(word) <= 2 or word in STOPWORDS:
+            continue
+        tokens.add(ABBREVIATIONS.get(word, word))
+    return tokens
 
 
 def score_chunk(question: str, content: str) -> int:
@@ -130,6 +146,17 @@ def _rank_score(question: str, content: str) -> int:
         score += 2
     return score
 
+
+CATEGORY_BOOST = 2
+
+
+def _effective_score(question: str, chunk: dict, category: str | None) -> int:
+    """Lexical score plus a boost when the chunk belongs to the detected category."""
+    score = _rank_score(question, chunk.get("content") or "")
+    if category and (chunk.get("category") or "").strip().lower() == str(category).strip().lower():
+        score += CATEGORY_BOOST
+    return score
+
 def _similar(left: str, right: str, threshold: float = 0.55) -> bool:
     """Cheap shingle-overlap check used to drop near-duplicate menu blocks."""
     a = left[:600].lower()
@@ -196,10 +223,10 @@ def retrieve(
     if question.strip():
         ranked = sorted(
             candidates,
-            key=lambda chunk: _rank_score(question, chunk.get("content", "")),
+            key=lambda chunk: _effective_score(question, chunk, query_category),
             reverse=True,
         )
-        relevant = [c for c in ranked if _rank_score(question, c.get("content", "")) > 0]
+        relevant = [c for c in ranked if _effective_score(question, c, query_category) > 0]
         # Keep a ranked tail so an unusual phrasing still returns context.
         if not relevant:
             relevant = ranked
