@@ -36,6 +36,11 @@ SKIP_DIRS = {
     ".pytest_cache", ".mypy_cache", ".ruff_cache", "data",
 }
 
+SKIP_FILES = {
+    "scripts/anonymize_chunks.py",  # must name the terms it replaces
+    "scripts/check_anonymity.py",    # defines the banned terms
+}
+
 # Files that are allowed to name the banned terms (this checker itself).
 SELF = Path(__file__).resolve()
 
@@ -72,6 +77,10 @@ def find_violations(files: list[Path] | None = None) -> list[tuple[str, int, str
     violations: list[tuple[str, int, str]] = []
     for path in files if files is not None else tracked_files():
         if not is_text_candidate(path):
+            continue
+        relative = str(path.relative_to(ROOT))
+        normalized = relative.replace("\\", "/")
+        if normalized in SKIP_FILES:
             continue
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
