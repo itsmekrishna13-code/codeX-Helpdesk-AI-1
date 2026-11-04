@@ -18,9 +18,9 @@ SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 
 # Fetch a wide candidate window, then rank locally. The database stores
 # precomputed embeddings, but no query-embedding worker runs at request time,
-# so ranking uses lexical overlap. A single category tops out around 250 rows,
-# so the window is wide enough to see the whole category.
-CANDIDATE_LIMIT = 400
+# so ranking uses lexical overlap. Limit covers all chunks so KB records
+# (high ids) are reachable too.
+CANDIDATE_LIMIT = 2000
 DEFAULT_MATCH_COUNT = 5
 
 # Abbreviations -> dotted canonical form, so "BCom", "B.Com" and "B COM"
