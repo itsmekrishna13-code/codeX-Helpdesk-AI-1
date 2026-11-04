@@ -27,6 +27,7 @@ DEFAULT_MATCH_COUNT = 5
 # all normalize to the same token before scoring.
 ABBREVIATIONS = {
     "bcom": "b.com",
+    "bcm": "b.com",
     "bsc": "b.sc",
     "mcom": "m.com",
     "bba": "b.b.a",
