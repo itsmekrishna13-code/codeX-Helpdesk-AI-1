@@ -262,7 +262,11 @@ def rag_answer(question: str) -> dict:
     # not inherit a confident answer from stray chunks. English questions carry
     # more tokens, so they need two hits; Hinglish questions are short and often
     # match a single decisive word ("fees", "exam").
-    if chunks and language in ("en", "hinglish"):
+    if chunks and language in ("en", "hinglish") and not category:
+        # Lexical gate only when no category was detected: require a real
+        # keyword overlap so an unrelated question does not inherit a
+        # confident answer from stray chunks. When a category filter already
+        # narrowed the candidates, trust it instead.
         best_score = max(score_chunk(question, chunk.get("content", "")) for chunk in chunks)
         if best_score < (2 if language == "en" else 1):
             chunks = []
