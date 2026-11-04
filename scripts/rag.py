@@ -82,6 +82,12 @@ CATEGORY_KEYWORDS = {
         "contact", "address", "facility", "facilities", "campus", "established",
         "history", "संपर्क", "पत्ता", "परिसर",
     ],
+    "events": [
+        "event", "events", "upcoming", "festival", "fest", "celebration",
+        "ceremony", "sports meet", "cultural", "hackathon", "convocation",
+        "कार्यक्रम", "उत्सव", "समारोह",
+        "event kab", "upcoming event", "aane wala event",
+    ],
     "sports": [
         "sport", "sports", "cricket", "football", "basketball", "volleyball",
         "athletics", "badminton", "chess", "table tennis", "sports ground",
