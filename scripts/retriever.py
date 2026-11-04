@@ -42,8 +42,11 @@ def _headers() -> dict:
 
 
 def _tokens(text: str) -> set[str]:
-    """Lowercase word tokens, dropping stopwords and very short fragments."""
-    words = re.findall(r"[\w\u0900-\u097F]+", (text or "").lower())
+    """Lowercase word tokens, dropping stopwords and very short fragments.
+
+    Periods are stripped first so abbreviations match their dotted forms
+    (e.g. query "BCom" matches content "B.Com")."""
+    words = re.findall(r"[\w\u0900-\u097F]+", (text or "").lower().replace(".", ""))
     return {w for w in words if len(w) > 2 and w not in STOPWORDS}
 
 

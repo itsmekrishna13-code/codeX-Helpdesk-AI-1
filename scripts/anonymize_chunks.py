@@ -30,8 +30,24 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 BACKUP_PATH = ROOT / "backend" / "data" / "raw" / "_chunks_backup_before_anonymize.json"
 
-# Order matters: longest, most specific phrases first.
+# Order matters: domains/pins/specific phrases FIRST, generic "Birla"/"Kalyan"
+# LAST — otherwise the generic rules corrupt the domain rules
+# (e.g. "bkbirlacollegekalyan" -> "bkSamplecollegethecampusarea").
 REPLACEMENTS: list[tuple[str, str]] = [
+    ("bkbirlacollegekalyan.com", "example.edu"),
+    ("bkbirlacollegekalyan", "example"),
+    ("bkbck.edu.in", "example.edu"),
+    ("bkbck", "example"),
+    ("BKBCK", "Sample University"),
+    ("BKBC", "Sample University"),
+    ("bkbc", "Sample University"),
+    ("421304", "000000"),
+    # Corrupted rows written by the previous run (generic rule ran too early):
+    ("www.bkSamplecollegethecampusarea.com", "www.example.edu"),
+    ("bkSamplecollegethecampusarea", "example"),
+    ("bkSamplecollegethe campus area", "example"),
+    ("Samplecollegethecampusarea", "example"),
+    ("Samplecollegethe campus area", "example"),
     ("Pujya Shri B. K. Birla ji and Pujya Smt. Sarala ji Birla", "its founding trustees"),
     ("Pujya Shri B.K. Birla ji and Pujya Smt. Sarala ji Birla", "its founding trustees"),
     ("B. K. Birla College of Arts, Science & Commerce", "Sample University"),
@@ -56,12 +72,6 @@ REPLACEMENTS: list[tuple[str, str]] = [
     ("Kalyan Citizens Education Society", "the founding education society"),
     (", Kalyan", ""),
     ("Kalyan", "the campus area"),
-    ("421304", "000000"),
-    ("bkbirlacollegekalyan.com", "example.edu"),
-    ("bkbirlacollegekalyan", "example"),
-    ("BKBCK", "Sample University"),
-    ("bkbck.edu.in", "example.edu"),
-    ("bkbck", "example"),
 ]
 
 
