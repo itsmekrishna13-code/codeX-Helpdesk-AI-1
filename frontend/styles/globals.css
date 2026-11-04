@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sticky-h: 4rem; /* height of the sticky header */
+  --header-h: 4rem; /* sticky header + anything above it */
+  --crimson: 194 10 15;
+  --bg: 246 247 251;
+  --surface: 255 255 255;
+  --sunken: 236 239 247;
+  --line: 222 226 238;
+  --ink: 18 24 43;
+  --muted: 94 102 128;
+  --brand: 40 70 217;
+  --brand-soft: 232 237 255;
+  --on-brand: 255 255 255;
+  --accent: 242 176 30;
+  --accent-soft: 255 245 214;
+  --danger: 190 40 55;
+  --ok: 18 120 82;
+  color-scheme: light;
+}
+.dark {
+  --bg: 12 15 26;
+  --surface: 20 25 40;
+  --sunken: 28 34 54;
+  --line: 42 50 74;
+  --ink: 236 239 248;
+  --muted: 150 158 184;
+  --brand: 124 152 255;
+  --brand-soft: 30 40 84;
+  --on-brand: 12 15 26;
+  --accent: 245 190 60;
+  --accent-soft: 52 42 16;
+  --danger: 255 125 130;
+  --ok: 80 200 150;
+  color-scheme: dark;
+}
+
+/* College brand theme (NEXT_PUBLIC_BRAND=college): royal blue, gold and crimson, sampled from the college banners */
+html[data-brand="college"] {
+  --font-sans: var(--font-roboto);
+  --bg: 246 248 252; --brand: 6 59 137; --brand-soft: 225 234 249; --on-brand: 255 255 255;
+  --accent: 246 185 17; --accent-soft: 254 243 212; --crimson: 194 10 15;
+}
+html.dark[data-brand="college"] {
+  --bg: 8 12 24; --brand: 120 166 245; --brand-soft: 20 38 82; --on-brand: 6 20 50;
+  --accent: 246 196 54; --accent-soft: 58 46 12; --crimson: 238 96 100;
+}
+
+/* College header: utility bar (2.25rem) + one sticky row (4rem) */
+html[data-brand="college"] { --header-h: 6.25rem; }
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-bg text-ink font-sans antialiased; line-height: 1.6; }
+/* Devanagari needs a little more line height to avoid clipped matras */
+html[lang="hi"] body, html[lang="mr"] body { line-height: 1.75; }
+
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgb(var(--accent) / 0.35); }
+
+.safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+/* Markdown inside answers */
+.answer { font-size: 0.97rem; overflow-wrap: anywhere; }
+.answer > * + * { margin-top: 0.7em; }
+.answer p { max-width: 68ch; }
+.answer ul { list-style: disc; padding-left: 1.25rem; }
+.answer ol { list-style: decimal; padding-left: 1.4rem; }
+.answer li + li { margin-top: 0.25em; }
+.answer strong { font-weight: 650; }
+.answer a { color: rgb(var(--brand)); text-decoration: underline; text-underline-offset: 3px; }
+.answer h1, .answer h2, .answer h3 { font-weight: 650; font-size: 1.02rem; }
+.answer code { background: rgb(var(--sunken)); padding: 0.1rem 0.35rem; border-radius: 5px; font-size: 0.88em; }
+.answer table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.answer th, .answer td { border: 1px solid rgb(var(--line)); padding: 0.45rem 0.7rem; text-align: left; }
+.answer th { background: rgb(var(--sunken)); font-weight: 600; }
+.answer blockquote { border-left: 3px solid rgb(var(--accent)); padding-left: 0.8rem; color: rgb(var(--muted)); }
+
+.caret::after {
+  content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px;
+  vertical-align: text-bottom; background: rgb(var(--brand)); animation: caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

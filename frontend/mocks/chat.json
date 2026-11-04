@@ -1,0 +1,125 @@
+[
+  {
+    "keywords": [
+      "admission",
+      "apply",
+      "eligibility",
+      "प्रवेश",
+      "एडमिशन"
+    ],
+    "answer": "Admissions are **merit based** and open online each year.\n\n1. Register on the admission portal.\n2. Fill in the application form and upload marksheets.\n3. Check the merit list notice.\n4. Complete document verification and pay the fee.\n\nKeep your previous marksheet, ID proof and passport-size photo ready. *(Sample data for demo.)*",
+    "sources": [
+      {
+        "title": "Admission Prospectus 2026-27",
+        "category": "admissions",
+        "last_updated": "2026-06-01"
+      },
+      {
+        "title": "Admission Notice",
+        "category": "admissions",
+        "last_updated": "2026-05-20"
+      }
+    ],
+    "confidence": 0.88,
+    "answers": {
+      "hi": "एडमिशन **मेरिट के आधार पर** होते हैं और हर साल ऑनलाइन खुलते हैं।\n\n1. एडमिशन पोर्टल पर रजिस्टर करें।\n2. आवेदन फ़ॉर्म भरें और मार्कशीट अपलोड करें।\n3. मेरिट लिस्ट की सूचना देखें।\n4. दस्तावेज़ सत्यापन पूरा करें और फीस भरें।\n\nअपनी पिछली मार्कशीट, पहचान पत्र और पासपोर्ट साइज़ फ़ोटो तैयार रखें। *(डेमो के लिए नमूना डेटा।)*",
+      "mr": "प्रवेश **गुणवत्तेच्या आधारावर** होतात आणि दरवर्षी ऑनलाइन सुरू होतात.\n\n1. प्रवेश पोर्टलवर नोंदणी करा.\n2. अर्ज भरा आणि गुणपत्रिका अपलोड करा.\n3. गुणवत्ता यादीची सूचना पहा.\n4. कागदपत्र पडताळणी पूर्ण करा आणि फी भरा.\n\nतुमची मागील गुणपत्रिका, ओळखपत्र आणि पासपोर्ट आकाराचा फोटो तयार ठेवा. *(डेमोसाठी नमुना डेटा.)*",
+      "hinglish": "Admission **merit ke basis par** hota hai aur har saal online khulta hai.\n\n1. Admission portal par register karo.\n2. Application form bharo aur marksheet upload karo.\n3. Merit list ka notice dekho.\n4. Document verification pura karo aur fees bharo.\n\nApni pichhli marksheet, ID proof aur passport size photo ready rakho. *(Demo ke liye sample data.)*"
+    }
+  },
+  {
+    "keywords": [
+      "fee",
+      "fees",
+      "फीस",
+      "फी",
+      "payment"
+    ],
+    "answer": "Here is the annual fee structure for undergraduate programmes:\n\n| Programme | Annual fee (INR) |\n|---|---|\n| B.A. | 12,000 |\n| B.Com. | 15,000 |\n| B.Sc. | 18,000 |\n\nFees can be paid online or at the accounts office. *(Sample data for demo.)*",
+    "sources": [
+      {
+        "title": "Fee Structure 2026-27",
+        "category": "fees",
+        "last_updated": "2026-06-10"
+      }
+    ],
+    "confidence": 0.91,
+    "answers": {
+      "hi": "पदवी (UG) कार्यक्रमों की वार्षिक फीस संरचना यह है:\n\n| कार्यक्रम | वार्षिक फीस (₹) |\n|---|---|\n| बी.ए. | 12,000 |\n| बी.कॉम. | 15,000 |\n| बी.एससी. | 18,000 |\n\nफीस ऑनलाइन या अकाउंट्स ऑफ़िस में भरी जा सकती है। *(डेमो के लिए नमूना डेटा।)*",
+      "mr": "पदवी (UG) अभ्यासक्रमांची वार्षिक फी रचना अशी आहे:\n\n| अभ्यासक्रम | वार्षिक फी (₹) |\n|---|---|\n| बी.ए. | 12,000 |\n| बी.कॉम. | 15,000 |\n| बी.एससी. | 18,000 |\n\nफी ऑनलाइन किंवा अकाउंट्स ऑफिसमध्ये भरता येते. *(डेमोसाठी नमुना डेटा.)*",
+      "hinglish": "Undergraduate programmes ki annual fee structure ye hai:\n\n| Programme | Annual fee (INR) |\n|---|---|\n| B.A. | 12,000 |\n| B.Com. | 15,000 |\n| B.Sc. | 18,000 |\n\nFees online ya accounts office me bhari ja sakti hai. *(Demo ke liye sample data.)*"
+    }
+  },
+  {
+    "keywords": [
+      "exam",
+      "exams",
+      "परीक्षा",
+      "परीक्षाएँ",
+      "परीक्षा",
+      "semester",
+      "सेमेस्टर",
+      "सेमिस्टर"
+    ],
+    "answer": "Semester exams begin in the **first week of November**. The final schedule is released about two weeks before the first paper.\n\n- Hall tickets are issued from the exam section.\n- Carry your college ID card to every paper.\n\n*(Sample data for demo.)*",
+    "sources": [
+      {
+        "title": "Examination Circular",
+        "category": "exams",
+        "last_updated": "2026-10-12"
+      }
+    ],
+    "confidence": 0.8,
+    "answers": {
+      "hi": "सेमेस्टर परीक्षाएँ **नवंबर के पहले हफ़्ते** में शुरू होती हैं। अंतिम समय-सारणी पहले पेपर से लगभग दो सप्ताह पहले जारी होती है।\n\n- हॉल टिकट परीक्षा विभाग से मिलते हैं।\n- हर पेपर में कॉलेज आईडी कार्ड साथ रखें।\n\n*(डेमो के लिए नमूना डेटा।)*",
+      "mr": "सेमिस्टर परीक्षा **नोव्हेंबरच्या पहिल्या आठवड्यात** सुरू होतात. अंतिम वेळापत्रक पहिल्या पेपरच्या सुमारे दोन आठवडे आधी जाहीर होते.\n\n- हॉल तिकीट परीक्षा विभागातून मिळतात.\n- प्रत्येक पेपरला कॉलेज आयडी कार्ड सोबत ठेवा.\n\n*(डेमोसाठी नमुना डेटा.)*",
+      "hinglish": "Semester exams **November ke pehle hafte** me shuru hote hain. Final time table pehle paper se lagbhag do hafte pehle aata hai.\n\n- Hall ticket exam section se milta hai.\n- Har paper me college ID card saath rakho.\n\n*(Demo ke liye sample data.)*"
+    }
+  },
+  {
+    "keywords": [
+      "timetable",
+      "schedule",
+      "टाइमटेबल",
+      "वेळापत्रक",
+      "time table"
+    ],
+    "answer": "Lectures run **8:00 AM to 1:30 PM**, Monday to Saturday. Class-wise timetables are published on the notice board and in the Notices section at the start of each term. *(Sample data for demo.)*",
+    "sources": [
+      {
+        "title": "Academic Timetable",
+        "category": "timetable",
+        "last_updated": "2026-07-02"
+      }
+    ],
+    "confidence": 0.74,
+    "answers": {
+      "hi": "लेक्चर **सुबह 8:00 से दोपहर 1:30 बजे** तक, सोमवार से शनिवार चलते हैं। कक्षा-वार टाइमटेबल हर सत्र की शुरुआत में नोटिस बोर्ड और सूचनाएँ सेक्शन में प्रकाशित होता है। *(डेमो के लिए नमूना डेटा।)*",
+      "mr": "व्याख्याने **सकाळी 8:00 ते दुपारी 1:30** पर्यंत, सोमवार ते शनिवार चालतात. वर्गनिहाय वेळापत्रक प्रत्येक सत्राच्या सुरुवातीला नोटीस बोर्डवर आणि सूचना विभागात प्रसिद्ध होते. *(डेमोसाठी नमुना डेटा.)*",
+      "hinglish": "Lectures **subah 8:00 se dopahar 1:30 baje** tak chalte hain, Monday se Saturday. Class-wise timetable har term ki shuruaat me notice board par aur Notices section me aata hai. *(Demo ke liye sample data.)*"
+    }
+  },
+  {
+    "keywords": [
+      "event",
+      "events",
+      "fest",
+      "इवेंट",
+      "कार्यक्रम"
+    ],
+    "answer": "The annual cultural festival and sports week are planned for **December**. Registration details are shared through official notices. *(Sample data for demo.)*",
+    "sources": [
+      {
+        "title": "Events Calendar",
+        "category": "events",
+        "last_updated": "2026-09-15"
+      }
+    ],
+    "confidence": 0.7,
+    "answers": {
+      "hi": "वार्षिक सांस्कृतिक उत्सव और खेल सप्ताह **दिसंबर** में होने की योजना है। पंजीकरण की जानकारी आधिकारिक सूचनाओं में साझा की जाती है। *(डेमो के लिए नमूना डेटा।)*",
+      "mr": "वार्षिक सांस्कृतिक महोत्सव आणि क्रीडा सप्ताह **डिसेंबर**मध्ये नियोजित आहेत. नोंदणीचा तपशील अधिकृत सूचनांमध्ये दिला जातो. *(डेमोसाठी नमुना डेटा.)*",
+      "hinglish": "Annual cultural festival aur sports week **December** me plan hain. Registration ki details official notices me di jaati hain. *(Demo ke liye sample data.)*"
+    }
+  }
+]
