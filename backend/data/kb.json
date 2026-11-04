@@ -3,7 +3,11 @@
     "id": "kb_courses_ug_bsc_data_science",
     "category": "courses",
     "title": "B.Sc. Data Science (Undergraduate)",
-    "aliases": ["BSc Data Science", "Data Science", "BSc Data Science UG"],
+    "aliases": [
+      "BSc Data Science",
+      "Data Science",
+      "BSc Data Science UG"
+    ],
     "text": "The B.Sc. Data Science is a three-year undergraduate programme covering mathematics, statistics and computer science with data analysis and machine-intelligence coursework. It is a bachelor's level programme. B.Sc. Data Science has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -11,7 +15,11 @@
     "id": "kb_courses_ug_bsc_information_technology",
     "category": "courses",
     "title": "B.Sc. Information Technology (Undergraduate)",
-    "aliases": ["BSc IT", "Information Technology", "BSc Information Technology"],
+    "aliases": [
+      "BSc IT",
+      "Information Technology",
+      "BSc Information Technology"
+    ],
     "text": "The B.Sc. Information Technology is a three-year undergraduate programme covering information systems, software development and database technology. Admission is merit based on the higher-secondary examination. B.Sc. Information Technology has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -19,7 +27,11 @@
     "id": "kb_courses_ug_bsc_computer_science",
     "category": "courses",
     "title": "B.Sc. Computer Science (Undergraduate)",
-    "aliases": ["BSc CS", "Computer Science", "BSc Computer Science"],
+    "aliases": [
+      "BSc CS",
+      "Computer Science",
+      "BSc Computer Science"
+    ],
     "text": "The B.Sc. Computer Science is a three-year undergraduate programme covering programming, algorithms, systems and software design. Admission is merit based on the higher-secondary examination. B.Sc. Computer Science has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -27,7 +39,11 @@
     "id": "kb_courses_ug_bsc_physics",
     "category": "courses",
     "title": "B.Sc. Physics (Undergraduate)",
-    "aliases": ["BSc Physics", "Physics", "BSc General Science Physics"],
+    "aliases": [
+      "BSc Physics",
+      "Physics",
+      "BSc General Science Physics"
+    ],
     "text": "The B.Sc. Physics is a three-year undergraduate programme covering classical and modern physics, mathematics and laboratory science. B.Sc. Physics has 40 seats per year.",
     "source": "Sample University - college website"
   },
@@ -35,7 +51,11 @@
     "id": "kb_courses_ug_bsc_chemistry",
     "category": "courses",
     "title": "B.Sc. Chemistry (Undergraduate)",
-    "aliases": ["BSc Chemistry", "Chemistry", "BSc General Science Chemistry"],
+    "aliases": [
+      "BSc Chemistry",
+      "Chemistry",
+      "BSc General Science Chemistry"
+    ],
     "text": "The B.Sc. Chemistry is a three-year undergraduate programme covering organic, inorganic, physical and analytical chemistry with laboratory work. B.Sc. Chemistry has 40 seats per year.",
     "source": "Sample University - college website"
   },
@@ -43,7 +63,11 @@
     "id": "kb_courses_ug_bsc_mathematics",
     "category": "courses",
     "title": "B.Sc. Mathematics (Undergraduate)",
-    "aliases": ["BSc Maths", "BSc Mathematics", "Mathematics"],
+    "aliases": [
+      "BSc Maths",
+      "BSc Mathematics",
+      "Mathematics"
+    ],
     "text": "The B.Sc. Mathematics is a three-year undergraduate programme covering pure and applied mathematics, statistics and computing. B.Sc. Mathematics has 40 seats per year.",
     "source": "Sample University - college website"
   },
@@ -51,7 +75,12 @@
     "id": "kb_courses_bcom",
     "category": "courses",
     "title": "B.Com (Undergraduate)",
-    "aliases": ["Bachelor of Commerce", "BCom", "B.Com.", "B.Com Accounting"],
+    "aliases": [
+      "Bachelor of Commerce",
+      "BCom",
+      "B.Com.",
+      "B.Com Accounting"
+    ],
     "text": "The B.Com is a three-year undergraduate commerce programme covering accounting, finance, economics and business management. B.Com (Bachelor of Commerce) has 120 seats per year.",
     "source": "Sample University - college website"
   },
@@ -59,7 +88,11 @@
     "id": "kb_courses_bcom_accounting_finance",
     "category": "courses",
     "title": "B.Com Accounting and Finance (Undergraduate)",
-    "aliases": ["BCom Acc and Fin", "B.Com Accounting & Finance", "Accounting and Finance"],
+    "aliases": [
+      "BCom Acc and Fin",
+      "B.Com Accounting & Finance",
+      "Accounting and Finance"
+    ],
     "text": "The B.Com Accounting and Finance is a three-year undergraduate programme covering accounting, financial reporting and management finance. B.Com Accounting and Finance has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -67,7 +100,11 @@
     "id": "kb_courses_bms",
     "category": "courses",
     "title": "B.M.S. (Undergraduate)",
-    "aliases": ["BMS", "Bachelor of Management Studies", "Management Studies"],
+    "aliases": [
+      "BMS",
+      "Bachelor of Management Studies",
+      "Management Studies"
+    ],
     "text": "The B.M.S. or Bachelor of Management Studies is a three-year undergraduate management programme covering business organisation, marketing and operations. B.M.S. has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -75,7 +112,11 @@
     "id": "kb_courses_bba",
     "category": "courses",
     "title": "B.B.A. (Undergraduate)",
-    "aliases": ["BBA", "Bachelor of Business Administration", "Business Administration"],
+    "aliases": [
+      "BBA",
+      "Bachelor of Business Administration",
+      "Business Administration"
+    ],
     "text": "The B.B.A. or Bachelor of Business Administration is a three-year undergraduate management programme covering general management, business analytics and entrepreneurship. B.B.A. has 60 seats per year.",
     "source": "Sample University - college website"
   },
@@ -83,7 +124,14 @@
     "id": "kb_courses_ba",
     "category": "courses",
     "title": "B.A. (Undergraduate)",
-    "aliases": ["Bachelor of Arts", "BA", "B.A. English", "B.A. Economics", "B.A. Psychology", "B.A. Political Science"],
+    "aliases": [
+      "Bachelor of Arts",
+      "BA",
+      "B.A. English",
+      "B.A. Economics",
+      "B.A. Psychology",
+      "B.A. Political Science"
+    ],
     "text": "The B.A. is a three-year undergraduate humanities programme. Specialisations include English, Economics, Psychology and Political Science, each with its own subject combination. B.A. has 120 seats per year.",
     "source": "Sample University - college website"
   },
@@ -91,7 +139,11 @@
     "id": "kb_courses_msc_data_science",
     "category": "courses",
     "title": "M.Sc. Data Science (Postgraduate)",
-    "aliases": ["MSc Data Science", "M.Sc. Data Science", "Postgraduate Data Science"],
+    "aliases": [
+      "MSc Data Science",
+      "M.Sc. Data Science",
+      "Postgraduate Data Science"
+    ],
     "text": "The M.Sc. Data Science is a two-year postgraduate programme covering statistics, machine learning and data engineering. M.Sc. Data Science has 30 seats per year.",
     "source": "Sample University - college website"
   },
@@ -99,7 +151,11 @@
     "id": "kb_courses_msc_information_technology",
     "category": "courses",
     "title": "M.Sc. Information Technology (Postgraduate)",
-    "aliases": ["MSc IT", "M.Sc. Information Technology", "Postgraduate Information Technology"],
+    "aliases": [
+      "MSc IT",
+      "M.Sc. Information Technology",
+      "Postgraduate Information Technology"
+    ],
     "text": "The M.Sc. Information Technology is a two-year postgraduate programme covering applied computing, data systems and software engineering. M.Sc. Information Technology has 30 seats per year.",
     "source": "Sample University - college website"
   },
@@ -107,7 +163,11 @@
     "id": "kb_courses_mcom",
     "category": "courses",
     "title": "M.Com (Postgraduate)",
-    "aliases": ["MCom", "M.Com.", "Master of Commerce"],
+    "aliases": [
+      "MCom",
+      "M.Com.",
+      "Master of Commerce"
+    ],
     "text": "The M.Com is a two-year postgraduate commerce programme covering advanced accounting, finance and management. M.Com has 40 seats per year.",
     "source": "Sample University - college website"
   },
@@ -115,7 +175,11 @@
     "id": "kb_courses_ma_english",
     "category": "courses",
     "title": "M.A. English (Postgraduate)",
-    "aliases": ["MA English", "M.A. English", "Master of English"],
+    "aliases": [
+      "MA English",
+      "M.A. English",
+      "Master of English"
+    ],
     "text": "The M.A. English is a two-year postgraduate humanities programme covering literature, linguistics and research methods. M.A. English has 30 seats per year.",
     "source": "Sample University - college website"
   },
@@ -123,7 +187,10 @@
     "id": "kb_courses_diploma_digital_marketing",
     "category": "courses",
     "title": "Diploma in Digital Marketing",
-    "aliases": ["Digital Marketing Diploma", "PG Diploma Digital Marketing"],
+    "aliases": [
+      "Digital Marketing Diploma",
+      "PG Diploma Digital Marketing"
+    ],
     "text": "The Diploma in Digital Marketing is a short-term diploma covering online advertising, social media marketing, content and analytics. Diploma in Digital Marketing has 30 seats per year.",
     "source": "Sample University - college website"
   },
@@ -131,7 +198,11 @@
     "id": "kb_courses_certificate_ai_basics",
     "category": "courses",
     "title": "Certificate in AI Basics",
-    "aliases": ["AI Basics Certificate", "Artificial Intelligence Basics", "AI Certificate"],
+    "aliases": [
+      "AI Basics Certificate",
+      "Artificial Intelligence Basics",
+      "AI Certificate"
+    ],
     "text": "The Certificate in AI Basics is an introductory certificate covering artificial intelligence concepts, machine learning fundamentals and responsible AI use. Certificate in AI Basics has 40 seats per year.",
     "source": "Sample University - college website"
   },
@@ -139,7 +210,11 @@
     "id": "kb_admission_process",
     "category": "admission",
     "title": "Admission Process",
-    "aliases": ["Admission Steps", "How Admission Works", "Admission Procedure"],
+    "aliases": [
+      "Admission Steps",
+      "How Admission Works",
+      "Admission Procedure"
+    ],
     "text": "Admission at Sample University runs in four steps: register on the student portal and submit the application, submit the required documents, wait for the merit list and verification, then pay the tuition fee.",
     "source": "Sample University - admission office"
   },
@@ -147,7 +222,11 @@
     "id": "kb_admission_documents",
     "category": "admission",
     "title": "Required Documents for Admission",
-    "aliases": ["Documents Required", "Admission Documents", "Required Documents"],
+    "aliases": [
+      "Documents Required",
+      "Admission Documents",
+      "Required Documents"
+    ],
     "text": "Five documents are required for admission: secondary marksheet, higher-secondary marksheet, transfer certificate, character certificate and passport-size photograph. Submit them through the student portal.",
     "source": "Sample University - admission office"
   },
@@ -155,7 +234,11 @@
     "id": "kb_admission_dates",
     "category": "admission",
     "title": "Admission 2026 Dates",
-    "aliases": ["Admission Calendar", "Admission Schedule", "2026 Admission Dates"],
+    "aliases": [
+      "Admission Calendar",
+      "Admission Schedule",
+      "2026 Admission Dates"
+    ],
     "text": "Admission 2026 timeline: applications open 01 Jun 2026 and close 15 Jul 2026, merit list published 25 Jul 2026, tuition fee payment window 01-10 Aug 2026, later extended to 30 Nov 2026.",
     "source": "Sample University - admission office"
   },
@@ -163,7 +246,11 @@
     "id": "kb_admission_fee_deadline_conflict",
     "category": "admission",
     "title": "Fee Deadline Conflict Resolution",
-    "aliases": ["Fee Deadline Extended", "Fee Conflict", "Admission Fee Extension"],
+    "aliases": [
+      "Fee Deadline Extended",
+      "Fee Conflict",
+      "Admission Fee Extension"
+    ],
     "text": "Fee deadline conflict: the tuition fee payment deadline was extended to 30 Nov 2026 per the 05 Nov 2026 notice, which takes priority over the earlier 01-10 Aug 2026 window.",
     "source": "Sample University - admission office"
   },
@@ -171,7 +258,12 @@
     "id": "kb_fees_bsc",
     "category": "fees",
     "title": "B.Sc. Fee",
-    "aliases": ["BSc Fee", "B.Sc. Fees", "Data Science Fee", "IT Fee"],
+    "aliases": [
+      "BSc Fee",
+      "B.Sc. Fees",
+      "Data Science Fee",
+      "IT Fee"
+    ],
     "text": "The annual fee for the B.Sc. programme is ₹25,000.",
     "source": "Sample University - fees office"
   },
@@ -179,7 +271,11 @@
     "id": "kb_fees_bcom",
     "category": "fees",
     "title": "B.Com Fee",
-    "aliases": ["BCom Fee", "B.Com. Fees", "Commerce Fee"],
+    "aliases": [
+      "BCom Fee",
+      "B.Com. Fees",
+      "Commerce Fee"
+    ],
     "text": "The annual fee for the B.Com programme is ₹20,000.",
     "source": "Sample University - fees office"
   },
@@ -187,7 +283,11 @@
     "id": "kb_fees_ba",
     "category": "fees",
     "title": "B.A. Fee",
-    "aliases": ["BA Fee", "B.A. Fees", "Humanities Fee"],
+    "aliases": [
+      "BA Fee",
+      "B.A. Fees",
+      "Humanities Fee"
+    ],
     "text": "The annual fee for the B.A. programme is ₹18,000.",
     "source": "Sample University - fees office"
   },
@@ -195,7 +295,11 @@
     "id": "kb_fees_bms",
     "category": "fees",
     "title": "B.M.S. Fee",
-    "aliases": ["BMS Fee", "B.M.S. Fees", "Management Fee"],
+    "aliases": [
+      "BMS Fee",
+      "B.M.S. Fees",
+      "Management Fee"
+    ],
     "text": "The annual fee for the B.M.S. programme is ₹30,000.",
     "source": "Sample University - fees office"
   },
@@ -203,7 +307,11 @@
     "id": "kb_fees_msc",
     "category": "fees",
     "title": "M.Sc. Fee",
-    "aliases": ["MSc Fee", "M.Sc. Fees", "Postgraduate Fee"],
+    "aliases": [
+      "MSc Fee",
+      "M.Sc. Fees",
+      "Postgraduate Fee"
+    ],
     "text": "The annual fee for the M.Sc. programme is ₹35,000.",
     "source": "Sample University - fees office"
   },
@@ -211,7 +319,11 @@
     "id": "kb_fees_ma",
     "category": "fees",
     "title": "M.A. Fee",
-    "aliases": ["MA Fee", "M.A. Fees", "Postgraduate Humanities Fee"],
+    "aliases": [
+      "MA Fee",
+      "M.A. Fees",
+      "Postgraduate Humanities Fee"
+    ],
     "text": "The annual fee for the M.A. programme is ₹22,000.",
     "source": "Sample University - fees office"
   },
@@ -219,7 +331,11 @@
     "id": "kb_fees_unlisted",
     "category": "fees",
     "title": "Unlisted Programme Fees",
-    "aliases": ["Other Fees", "Programme Fees Not Listed", "Unlisted Fees"],
+    "aliases": [
+      "Other Fees",
+      "Programme Fees Not Listed",
+      "Unlisted Fees"
+    ],
     "text": "No fee is listed for B.Com Accounting and Finance, B.B.A., M.Com, M.Sc. Information Technology, the diploma and certificate programmes, hostel accommodation and transport. The closest general B.Com fee is ₹20,000 with a caveat; contact the college office for exact amounts.",
     "source": "Sample University - fees office"
   },
@@ -227,7 +343,11 @@
     "id": "kb_faculty_computer_science",
     "category": "faculty",
     "title": "Computer Science Faculty",
-    "aliases": ["Computer Science Faculty", "CSE Faculty", "CS Faculty"],
+    "aliases": [
+      "Computer Science Faculty",
+      "CSE Faculty",
+      "CS Faculty"
+    ],
     "text": "The Computer Science faculty teaches programming, algorithms, databases and software engineering. The Information Technology faculty covers applied computing and information systems.",
     "source": "Sample University - faculty office"
   },
@@ -235,7 +355,11 @@
     "id": "kb_faculty_information_technology",
     "category": "faculty",
     "title": "Information Technology Faculty",
-    "aliases": ["IT Faculty", "Information Technology Faculty", "IT Department Faculty"],
+    "aliases": [
+      "IT Faculty",
+      "Information Technology Faculty",
+      "IT Department Faculty"
+    ],
     "text": "The Information Technology faculty covers applied computing, software development and information systems for undergraduate and postgraduate students.",
     "source": "Sample University - faculty office"
   },
@@ -243,7 +367,11 @@
     "id": "kb_faculty_data_science",
     "category": "faculty",
     "title": "Data Science Faculty",
-    "aliases": ["Data Science Faculty", "DS Faculty", "Data Faculty"],
+    "aliases": [
+      "Data Science Faculty",
+      "DS Faculty",
+      "Data Faculty"
+    ],
     "text": "The Data Science faculty covers statistics, mathematics and machine learning for data analytics across undergraduate and postgraduate programmes.",
     "source": "Sample University - faculty office"
   },
@@ -251,7 +379,11 @@
     "id": "kb_faculty_commerce_management",
     "category": "faculty",
     "title": "Commerce and Management Faculty",
-    "aliases": ["Commerce Faculty", "Management Faculty", "Commerce Management Faculty"],
+    "aliases": [
+      "Commerce Faculty",
+      "Management Faculty",
+      "Commerce Management Faculty"
+    ],
     "text": "The commerce and management faculty teaches accounting, finance, business and management across B.Com, B.Com Accounting and Finance, B.M.S. and B.B.A. programmes.",
     "source": "Sample University - faculty office"
   },
@@ -259,7 +391,11 @@
     "id": "kb_faculty_humanities",
     "category": "faculty",
     "title": "Humanities Faculty",
-    "aliases": ["Humanities Faculty", "Arts Faculty", "BA Faculty"],
+    "aliases": [
+      "Humanities Faculty",
+      "Arts Faculty",
+      "BA Faculty"
+    ],
     "text": "The humanities faculty teaches English, economics, psychology and political science for the B.A. programme and related postgraduate work.",
     "source": "Sample University - faculty office"
   },
@@ -267,7 +403,11 @@
     "id": "kb_faculty_science",
     "category": "faculty",
     "title": "Science Faculty",
-    "aliases": ["Science Faculty", "Physical Science Faculty", "BSc Faculty"],
+    "aliases": [
+      "Science Faculty",
+      "Physical Science Faculty",
+      "BSc Faculty"
+    ],
     "text": "The science faculty teaches physics, chemistry, mathematics and biology for the B.Sc. science programmes and postgraduate science courses.",
     "source": "Sample University - faculty office"
   },
@@ -275,7 +415,11 @@
     "id": "kb_faculty_physical_education_sports",
     "category": "faculty",
     "title": "Physical Education and Sports Faculty",
-    "aliases": ["Sports Faculty", "Physical Education Faculty", "PE Faculty"],
+    "aliases": [
+      "Sports Faculty",
+      "Physical Education Faculty",
+      "PE Faculty"
+    ],
     "text": "The physical education and sports faculty runs NCC, national service, yoga, sports coaching and physical education activities for students.",
     "source": "Sample University - faculty office"
   },
@@ -283,7 +427,11 @@
     "id": "kb_faculty_library_research",
     "category": "faculty",
     "title": "Library and Research Faculty",
-    "aliases": ["Library Faculty", "Research Faculty", "Academic Support Faculty"],
+    "aliases": [
+      "Library Faculty",
+      "Research Faculty",
+      "Academic Support Faculty"
+    ],
     "text": "The library and research faculty supports students with central library services, research guidance and academic support for courses and projects.",
     "source": "Sample University - faculty office"
   },
@@ -291,7 +439,11 @@
     "id": "kb_notice_admission_open",
     "category": "notices",
     "title": "Admission Open 2026",
-    "aliases": ["Admission Notice", "Admission Open", "2026 Admission"],
+    "aliases": [
+      "Admission Notice",
+      "Admission Open",
+      "2026 Admission"
+    ],
     "text": "Admission 2026 is open: applications open 01 Jun 2026 and close 15 Jul 2026, merit list published 25 Jul 2026, tuition fee payment window 01-10 Aug 2026, later extended to 30 Nov 2026.",
     "source": "Sample University - notices"
   },
@@ -299,7 +451,11 @@
     "id": "kb_notice_fee_deadline_extended",
     "category": "notices",
     "title": "Fee Deadline Extended",
-    "aliases": ["Fee Extension Notice", "Fee Deadline Notice", "Extended Fee Date"],
+    "aliases": [
+      "Fee Extension Notice",
+      "Fee Deadline Notice",
+      "Extended Fee Date"
+    ],
     "text": "Notice: the tuition fee payment deadline has been extended to 30 Nov 2026 per the 05 Nov 2026 notice, which takes priority over the earlier 01-10 Aug 2026 window.",
     "source": "Sample University - notices"
   },
@@ -307,7 +463,11 @@
     "id": "kb_notice_exam_commencement",
     "category": "notices",
     "title": "NEP Exam Commencement 2026",
-    "aliases": ["Exam Commencement", "NEP Exam Start", "Winter Exam Start"],
+    "aliases": [
+      "Exam Commencement",
+      "NEP Exam Start",
+      "Winter Exam Start"
+    ],
     "text": "The regular NEP examination for undergraduate first year and third year postgraduate batches commenced on 24 Sep 2026 in the winter session.",
     "source": "Sample University - notices"
   },
@@ -315,7 +475,11 @@
     "id": "kb_notice_result_declaration",
     "category": "notices",
     "title": "Degree Result Declaration",
-    "aliases": ["Result Notice", "Results Declaration", "Degree Results"],
+    "aliases": [
+      "Result Notice",
+      "Results Declaration",
+      "Degree Results"
+    ],
     "text": "Degree results are declared through the results system after the examination cycle; revaluation and supplementary examinations follow the exam rules.",
     "source": "Sample University - notices"
   },
@@ -323,7 +487,11 @@
     "id": "kb_notice_fee_refund_cancellation",
     "category": "notices",
     "title": "Fee Refund on Cancellation",
-    "aliases": ["Cancellation Refund", "Fee Refund", "Admission Cancellation"],
+    "aliases": [
+      "Cancellation Refund",
+      "Fee Refund",
+      "Admission Cancellation"
+    ],
     "text": "Fees for identity card, library card, admission form and prospectus, enrolment and course fees are not refundable after the academic term starts; refundable deposits are returned at cancellation.",
     "source": "Sample University - notices"
   },
@@ -331,7 +499,11 @@
     "id": "kb_event_independence_day",
     "category": "events",
     "title": "Independence Day Flag Hoisting",
-    "aliases": ["Independence Day", "Flag Hoisting", "Independence Day Ceremony"],
+    "aliases": [
+      "Independence Day",
+      "Flag Hoisting",
+      "Independence Day Ceremony"
+    ],
     "text": "The Independence Day flag hoisting ceremony was held on 15 Aug 2025 at the campus.",
     "source": "Sample University - events"
   },
@@ -339,7 +511,11 @@
     "id": "kb_event_tech_tiq",
     "category": "events",
     "title": "Tech IQ Challenge",
-    "aliases": ["Tech IQ", "Tech Quiz", "Technology Quiz"],
+    "aliases": [
+      "Tech IQ",
+      "Tech Quiz",
+      "Technology Quiz"
+    ],
     "text": "The test your tech IQ event was held on 14 Aug 2025, inviting students to test and celebrate technology knowledge.",
     "source": "Sample University - events"
   },
@@ -347,7 +523,11 @@
     "id": "kb_event_pantaloons",
     "category": "events",
     "title": "Pantaloons Campus Visit",
-    "aliases": ["Pantaloons", "Pantaloons Event", "Campus Visit"],
+    "aliases": [
+      "Pantaloons",
+      "Pantaloons Event",
+      "Campus Visit"
+    ],
     "text": "Pantaloons visited the campus for a student engagement event on 31 Jul 2025.",
     "source": "Sample University - events"
   },
@@ -355,7 +535,11 @@
     "id": "kb_event_startup_clinic",
     "category": "events",
     "title": "Entrepreneurship Startup Clinic",
-    "aliases": ["Startup Clinic", "Startup Event", "Entrepreneurship Event"],
+    "aliases": [
+      "Startup Clinic",
+      "Startup Event",
+      "Entrepreneurship Event"
+    ],
     "text": "The entrepreneurship and start-up clinic session was held on 28 Jul 2025.",
     "source": "Sample University - events"
   },
@@ -363,7 +547,11 @@
     "id": "kb_event_robotics_3d_printing",
     "category": "events",
     "title": "Robotics and 3D Printing Workshop",
-    "aliases": ["Robotics Workshop", "3D Printing", "Robotics Event"],
+    "aliases": [
+      "Robotics Workshop",
+      "3D Printing",
+      "Robotics Event"
+    ],
     "text": "The computer science and information technology department organised a robotics and 3D-printing workshop on 25 Jul 2025.",
     "source": "Sample University - events"
   },
@@ -371,7 +559,11 @@
     "id": "kb_campus_facilities",
     "category": "campus",
     "title": "Campus Facilities",
-    "aliases": ["Facilities", "Campus Facilities", "Infrastructure"],
+    "aliases": [
+      "Facilities",
+      "Campus Facilities",
+      "Infrastructure"
+    ],
     "text": "The campus spreads over 20 acres with 72 classrooms of which 50 percent are smart classrooms, plus a well-equipped central library with IT infrastructure. Campus facilities include: Campus Wi-Fi available, Hostel available.",
     "source": "Sample University - campus"
   },
@@ -379,7 +571,11 @@
     "id": "kb_campus_clubs",
     "category": "campus",
     "title": "Student Clubs and Activities",
-    "aliases": ["Clubs", "Student Clubs", "Extracurricular"],
+    "aliases": [
+      "Clubs",
+      "Student Clubs",
+      "Extracurricular"
+    ],
     "text": "Co-curricular activities include 8 student clubs: NCC, National Service Scheme (NSS), Sports Club, Centre for Yoga and Philosophy, Rotaract Club, Cultural Club, Debating Club and Robotics and Coding Club.",
     "source": "Sample University - campus"
   },
@@ -387,7 +583,11 @@
     "id": "kb_contact_helpdesk",
     "category": "campus",
     "title": "Helpdesk Contact",
-    "aliases": ["College Office", "Helpdesk", "Contact Office"],
+    "aliases": [
+      "College Office",
+      "Helpdesk",
+      "Contact Office"
+    ],
     "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base. Helpdesk contact number: +91 00000 00000. Email: info@sampleuniversity.example. Office hours: Monday to Saturday, 9 AM to 5 PM.",
     "source": "Sample University - contact"
   },
@@ -395,7 +595,11 @@
     "id": "kb_affiliations",
     "category": "campus",
     "title": "Affiliations and Accreditation",
-    "aliases": ["Accreditation", "Affiliations", "Accredited"],
+    "aliases": [
+      "Accreditation",
+      "Affiliations",
+      "Accredited"
+    ],
     "text": "The institution is affiliated to the university system and holds approvals from AICTE, NAAC, UGC, DBT Star College, College of Excellence and NIRF, with autonomous status.",
     "source": "Sample University - quality office"
   },
@@ -403,8 +607,407 @@
     "id": "kb_meta_college",
     "category": "campus",
     "title": "College Meta Information",
-    "aliases": ["College Info", "University Info", "Meta"],
+    "aliases": [
+      "College Info",
+      "University Info",
+      "Meta"
+    ],
     "text": "Sample University is an autonomous higher education institution offering undergraduate and postgraduate programmes in arts, commerce, science, technology and management under the NEP 2020 curriculum.",
     "source": "Sample University - office"
+  },
+  {
+    "id": "kb_facilities_hostel",
+    "category": "facilities",
+    "title": "Hostel Accommodation",
+    "aliases": [
+      "Boys Hostel",
+      "Girls Hostel",
+      "Hostel",
+      "Hostel Accommodation"
+    ],
+    "text": "Sample University offers hostel accommodation with separate boys hostel and girls hostel buildings, a combined capacity of 200+ students, mess facility with hygienic meals, Wi-Fi connectivity, and 24x7 security for resident students.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_transport",
+    "category": "facilities",
+    "title": "Transport and College Bus Service",
+    "aliases": [
+      "College Bus",
+      "Transport",
+      "Bus Service",
+      "Student Transport"
+    ],
+    "text": "Sample University provides a college bus service covering 10+ routes with pickup from various city locations, offering student concessions on transport fees for daily commuting.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_library",
+    "category": "facilities",
+    "title": "Central Library",
+    "aliases": [
+      "Library",
+      "Central Library",
+      "Digital Library",
+      "E-Resources"
+    ],
+    "text": "The central library at Sample University houses 50000+ books, e-resources and a digital library, with reading rooms open from 8 AM to 10 PM for students.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_placement",
+    "category": "facilities",
+    "title": "Placement Cell",
+    "aliases": [
+      "Placement",
+      "Placement Cell",
+      "Campus Placement",
+      "Recruiters"
+    ],
+    "text": "The placement cell at Sample University has placed 500+ students with 50+ recruiters, with the highest package at ₹8 LPA and an average package of ₹4 LPA.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_scholarships",
+    "category": "facilities",
+    "title": "Scholarships",
+    "aliases": [
+      "Scholarship",
+      "Merit Scholarship",
+      "Need-Based Scholarship",
+      "Government Scholarship",
+      "Scholarship Portal"
+    ],
+    "text": "Sample University offers merit-based, need-based and government scholarships, with applications submitted through the student portal.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_canteen",
+    "category": "facilities",
+    "title": "Canteen",
+    "aliases": [
+      "Canteen",
+      "Multi-Cuisine Canteen",
+      "College Canteen",
+      "Food"
+    ],
+    "text": "The multi-cuisine canteen at Sample University serves hygienic food at affordable prices for students and staff.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_medical_room",
+    "category": "facilities",
+    "title": "Medical Room",
+    "aliases": [
+      "Medical Room",
+      "First Aid",
+      "Visiting Doctor",
+      "Health Checkup",
+      "Medical Facility"
+    ],
+    "text": "The medical room at Sample University provides first aid, a visiting doctor and regular health checkup camps for students.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_facilities_wifi",
+    "category": "facilities",
+    "title": "Campus Wi-Fi",
+    "aliases": [
+      "Wi-Fi",
+      "Campus Wi-Fi",
+      "Free Wi-Fi",
+      "Internet"
+    ],
+    "text": "Sample University provides campus-wide Wi-Fi, free for students, covering hostel and academic blocks.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_cricket_team",
+    "category": "sports",
+    "title": "Cricket Team",
+    "aliases": [
+      "Cricket",
+      "University Cricket Team",
+      "College Cricket"
+    ],
+    "text": "The Sample University cricket team represents the college in inter-college cricket matches and local league tournaments.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_football_team",
+    "category": "sports",
+    "title": "Football Team",
+    "aliases": [
+      "Football",
+      "University Football Team",
+      "College Football"
+    ],
+    "text": "The Sample University football team trains on the sports ground and competes in district and inter-college football tournaments.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_basketball_team",
+    "category": "sports",
+    "title": "Basketball Team",
+    "aliases": [
+      "Basketball",
+      "University Basketball Team"
+    ],
+    "text": "The Sample University basketball team practises at the basketball court and takes part in inter-college basketball championships.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_volleyball_team",
+    "category": "sports",
+    "title": "Volleyball Team",
+    "aliases": [
+      "Volleyball",
+      "University Volleyball Team"
+    ],
+    "text": "The Sample University volleyball team plays regular practice matches and represents the college in inter-college volleyball events.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_athletics_team",
+    "category": "sports",
+    "title": "Athletics Team",
+    "aliases": [
+      "Athletics",
+      "Track and Field",
+      "University Athletics"
+    ],
+    "text": "The Sample University athletics team trains for running, jumping and throwing events ahead of the annual sports meet.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_badminton_team",
+    "category": "sports",
+    "title": "Badminton Team",
+    "aliases": [
+      "Badminton",
+      "University Badminton Team"
+    ],
+    "text": "The Sample University badminton team practises at the indoor stadium and competes in inter-college badminton tournaments.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_table_tennis_team",
+    "category": "sports",
+    "title": "Table Tennis Team",
+    "aliases": [
+      "Table Tennis",
+      "TT",
+      "University Table Tennis"
+    ],
+    "text": "The Sample University table tennis team holds practice sessions at the sports arena and participates in inter-college table tennis meets.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_chess_team",
+    "category": "sports",
+    "title": "Chess Team",
+    "aliases": [
+      "Chess",
+      "University Chess Team"
+    ],
+    "text": "The Sample University chess team takes part in inter-college chess championships and university-level mind-sport events.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_sports_ground",
+    "category": "sports",
+    "title": "Sports Ground",
+    "aliases": [
+      "Playground",
+      "College Ground",
+      "Outdoor Sports Ground"
+    ],
+    "text": "The Sample University sports ground is the main outdoor field used for cricket, football and athletics practice and events.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_basketball_court",
+    "category": "sports",
+    "title": "Basketball Court",
+    "aliases": [
+      "Outdoor Basketball Court",
+      "Court"
+    ],
+    "text": "The Sample University basketball court provides an outdoor hard court for basketball practice and matches.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_sports_arena",
+    "category": "sports",
+    "title": "Sports Arena",
+    "aliases": [
+      "Arena",
+      "College Arena"
+    ],
+    "text": "The Sample University sports arena is a covered venue for indoor sports events, tournaments and college functions.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_indoor_stadium",
+    "category": "sports",
+    "title": "Indoor Stadium",
+    "aliases": [
+      "Indoor Sports Stadium",
+      "Gymnasium Hall"
+    ],
+    "text": "The Sample University indoor stadium hosts badminton, table tennis and other indoor sports during the annual sports meet.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_gymnasium",
+    "category": "sports",
+    "title": "Gymnasium",
+    "aliases": [
+      "Gym",
+      "Fitness Centre"
+    ],
+    "text": "The Sample University gymnasium offers fitness training and workout facilities for students and sports team members.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_swimming_pool",
+    "category": "sports",
+    "title": "Swimming Pool",
+    "aliases": [
+      "Pool",
+      "Swimming Pool Demo"
+    ],
+    "text": "The Sample University swimming pool is a demo facility for swimming practice and water sports activities.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_annual_sports_meet",
+    "category": "sports",
+    "title": "Annual Sports Meet",
+    "aliases": [
+      "Sports Meet",
+      "Annual Sports Day Event"
+    ],
+    "text": "The Sample University annual sports meet is held on 15 December every year with track, field and team competitions.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_inter_college_tournament",
+    "category": "sports",
+    "title": "Inter-college Sports Tournament",
+    "aliases": [
+      "Inter College Tournament",
+      "College Sports Tournament"
+    ],
+    "text": "The Sample University inter-college sports tournament invites neighbouring colleges to compete in cricket, football, basketball and athletics.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_university_sports_day",
+    "category": "sports",
+    "title": "University Sports Day",
+    "aliases": [
+      "Sports Day",
+      "College Sports Day"
+    ],
+    "text": "The Sample University sports day celebrates student athletics with races, relays, medal ceremonies and team events.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_cricket_championship",
+    "category": "sports",
+    "title": "State-level Cricket Championship",
+    "aliases": [
+      "Cricket Championship",
+      "State Cricket Trophy"
+    ],
+    "text": "The Sample University cricket team won the state-level cricket championship, bringing a state title to the college.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_basketball_winners",
+    "category": "sports",
+    "title": "University Basketball Winners",
+    "aliases": [
+      "Basketball Champions",
+      "University Basketball Title"
+    ],
+    "text": "The Sample University basketball team emerged as university basketball winners in the inter-college basketball tournament.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_sports_athletics_medals",
+    "category": "sports",
+    "title": "Athletics Meet Medals",
+    "aliases": [
+      "Athletics Medals",
+      "Sports Medals"
+    ],
+    "text": "Sample University athletics students won multiple medals at the annual athletics meet across running, jumping and throwing events.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_dr-a-b-sharma",
+    "category": "faculty_individual",
+    "title": "Dr. A. B. Sharma, Principal",
+    "aliases": ["Dr. A. B. Sharma", "Principal", "Administration"],
+    "text": "Dr. A. B. Sharma is the Principal of Administration at Sample University with qualification Ph.D. (Physics).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_dr-p-k-verma",
+    "category": "faculty_individual",
+    "title": "Dr. P. K. Verma, Head, Computer Science",
+    "aliases": ["Dr. P. K. Verma", "Head, Computer Science", "Technology"],
+    "text": "Dr. P. K. Verma is the Head, Computer Science of Technology at Sample University with qualification Ph.D. (CS).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_dr-s-r-iyer",
+    "category": "faculty_individual",
+    "title": "Dr. S. R. Iyer, Head, Commerce",
+    "aliases": ["Dr. S. R. Iyer", "Head, Commerce", "Commerce"],
+    "text": "Dr. S. R. Iyer is the Head, Commerce of Commerce at Sample University with qualification Ph.D. (Commerce).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_prof-m-k-joshi",
+    "category": "faculty_individual",
+    "title": "Prof. M. K. Joshi, Associate Professor",
+    "aliases": ["Prof. M. K. Joshi", "Associate Professor", "Science"],
+    "text": "Prof. M. K. Joshi is the Associate Professor of Science at Sample University with qualification M.Sc. (Mathematics).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_dr-r-s-nair",
+    "category": "faculty_individual",
+    "title": "Dr. R. S. Nair, Head, English",
+    "aliases": ["Dr. R. S. Nair", "Head, English", "Arts"],
+    "text": "Dr. R. S. Nair is the Head, English of Arts at Sample University with qualification Ph.D. (English).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_prof-a-deshmukh",
+    "category": "faculty_individual",
+    "title": "Prof. A. Deshmukh, Assistant Professor",
+    "aliases": ["Prof. A. Deshmukh", "Assistant Professor", "Commerce"],
+    "text": "Prof. A. Deshmukh is the Assistant Professor of Commerce at Sample University with qualification M.Com.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_dr-v-k-rao",
+    "category": "faculty_individual",
+    "title": "Dr. V. K. Rao, Head, Physics",
+    "aliases": ["Dr. V. K. Rao", "Head, Physics", "Science"],
+    "text": "Dr. V. K. Rao is the Head, Physics of Science at Sample University with qualification Ph.D. (Physics).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_faculty_prof-n-sharma",
+    "category": "faculty_individual",
+    "title": "Prof. N. Sharma, Assistant Professor",
+    "aliases": ["Prof. N. Sharma", "Assistant Professor", "Arts"],
+    "text": "Prof. N. Sharma is the Assistant Professor of Arts at Sample University with qualification M.A. (Economics).",
+    "source": "Sample University - college website"
   }
 ]

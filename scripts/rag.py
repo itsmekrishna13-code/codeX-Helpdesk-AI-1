@@ -82,6 +82,23 @@ CATEGORY_KEYWORDS = {
         "contact", "address", "facility", "facilities", "campus", "established",
         "history", "संपर्क", "पत्ता", "परिसर",
     ],
+    "sports": [
+        "sport", "sports", "cricket", "football", "basketball", "volleyball",
+        "athletics", "badminton", "chess", "table tennis", "sports ground",
+        "sports arena", "indoor stadium", "gymnasium", "swimming pool",
+        "annual sports meet", "sports meet", "sports tournament",
+        "kreeda", "खेल", "क्रिकेट", "फुटबॉल", "खेलकूद",
+    ],
+    "facilities": [
+        "hostel", "transport", "bus", "library", "canteen", "medical",
+        "wifi", "wi-fi", "placement", "scholarship", "facility", "facilities",
+        "infrastructure", "campus", "हॉस्टेल", "लायब्ररी", "कॅantin",
+    ],
+    "faculty_individual": [
+        "faculty", "professor", "principal", "head", "hod", "teacher",
+        "ph.d", "phd", "m.sc", "m.com", "m.a", "qualification",
+        "प्रोफेसर", "प्राचार्य", "अध्यापक",
+    ],
 }
 
 

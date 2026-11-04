@@ -40,9 +40,12 @@ ALLOWED_CATEGORIES = (
     "admission",
     "fees",
     "faculty",
+    "faculty_individual",
     "notices",
     "events",
     "campus",
+    "sports",
+    "facilities",
 )
 
 MARKER_PREFIX = "[KB: "

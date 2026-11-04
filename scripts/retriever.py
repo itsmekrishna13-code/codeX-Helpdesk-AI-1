@@ -82,41 +82,54 @@ def score_chunk(question: str, content: str) -> int:
 
 
 def _fetch_candidates(query_category: str | None) -> list[dict]:
-    """Fetch candidate rows from Supabase. Returns [] on any problem."""
+    """Fetch candidate rows from Supabase. Returns [] on any problem.
+
+    Paginates through the chunks table so high-id KB chunks (inserted last)
+    are reachable — Supabase caps a single /rest/v1 request at 1000 rows.
+    """
     if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
         return []
 
-    params = {
-        "select": "id,content,category,document_id",
-        "limit": str(CANDIDATE_LIMIT),
-    }
+    page_size = 1000
+    offset = 0
+    rows: list[dict] = []
+    base_params = {"select": "id,content,category,document_id"}
     if query_category:
-        params["category"] = "eq." + str(query_category)
+        base_params["category"] = "eq." + str(query_category)
 
     try:
-        response = httpx.get(
-            SUPABASE_URL + "/rest/v1/chunks",
-            headers=_headers(),
-            params=params,
-            timeout=15,
-        )
-        if response.status_code != 200:
-            return []
-        rows = response.json()
-        if not isinstance(rows, list):
-            return []
-        return [
-            {
-                "id": row.get("id"),
-                "content": row.get("content") or "",
-                "category": row.get("category"),
-                "document_id": row.get("document_id"),
-            }
-            for row in rows
-            if row.get("content")
-        ]
+        while True:
+            params = dict(base_params, limit=str(page_size), offset=str(offset))
+            response = httpx.get(
+                SUPABASE_URL + "/rest/v1/chunks",
+                headers=_headers(),
+                params=params,
+                timeout=15,
+            )
+            if response.status_code != 200:
+                return []
+            batch = response.json()
+            if not isinstance(batch, list):
+                return []
+            if not batch:
+                break
+            rows.extend(batch)
+            if len(batch) < page_size:
+                break
+            offset += page_size
     except Exception:
         return []
+
+    return [
+        {
+            "id": row.get("id"),
+            "content": row.get("content") or "",
+            "category": row.get("category"),
+            "document_id": row.get("document_id"),
+        }
+        for row in rows
+        if row.get("content")
+    ]
 
 
 NAV_MARKERS = (
