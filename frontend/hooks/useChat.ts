@@ -163,11 +163,20 @@ export function useChat() {
 
   const rate = useCallback(
     (msgId: string, rating: Rating) => {
-      const msg = messages.find((m) => m.id === msgId);
-      if (!msg) return;
+      const idx = messages.findIndex((m) => m.id === msgId);
+      if (idx === -1) return;
+      const msg = messages[idx];
+      const question = [...messages.slice(0, idx)].reverse().find((m) => m.role === "user")?.content ?? "";
       patch(activeId, msgId, (m) => ({ ...m, rating }));
-      // The backend needs chat_log_id (not in chat response v1 yet); until then the rating is kept locally.
-      if (msg.chatLogId != null) void sendFeedback({ chat_log_id: msg.chatLogId, rating }).catch(() => undefined);
+      // The backend stores session + question + answer (and uses chat_log_id when present).
+      if (!question || !msg.content) return;
+      void sendFeedback({
+        session_id: activeId,
+        question,
+        answer: msg.content,
+        rating,
+        chat_log_id: msg.chatLogId ?? null,
+      }).catch(() => undefined);
     },
     [messages, activeId, patch],
   );

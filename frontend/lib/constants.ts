@@ -23,8 +23,9 @@ export const CHAT_LANGUAGE = "auto" as const;
 export const FALLBACK_CONFIDENCE = 0.2;
 
 export const HELPDESK = {
-  email: process.env.NEXT_PUBLIC_HELPDESK_EMAIL || "helpdesk@example.com",
-  phone: process.env.NEXT_PUBLIC_HELPDESK_PHONE || "+91-00000-00000",
+  // Must match backend/data/kb.json → kb_contact_helpdesk (placeholder values only).
+  email: process.env.NEXT_PUBLIC_HELPDESK_EMAIL || "info@sampleuniversity.example",
+  phone: process.env.NEXT_PUBLIC_HELPDESK_PHONE || "+91 00000 00000",
 };
 
 // Plan: show "Source: Fees Structure PDF", never the real URL. Keep false unless links are anonymised.

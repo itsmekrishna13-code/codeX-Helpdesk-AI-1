@@ -28,9 +28,14 @@ export type StreamEvent =
   | { type: "error"; message?: string };
 
 export interface FeedbackRequest {
-  chat_log_id: string | number;
+  // The backend identifies the answer by session + question + answer; chat_log_id
+  // is optional and, when present, links the rating to the exact logged answer.
+  session_id: string;
+  question: string;
+  answer: string;
   rating: Rating;
   comment?: string;
+  chat_log_id?: string | number | null;
 }
 
 export interface HealthResponse {
