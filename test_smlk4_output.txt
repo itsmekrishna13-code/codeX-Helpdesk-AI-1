@@ -1,0 +1,30 @@
+HINDI THANKS
+PASS: thanks          text=डिरिश           result=thanks     expected=thanks    
+PASS: thanks          text=शडार            result=thanks     expected=thanks    
+FAIL: thanks          text=तुमचे आभार      result=None       expected=thanks    
+FAIL: thanks          text=आभारी आहे       result=None       expected=thanks    
+FAIL: thanks          text=खूप धन्यवाद     result=None       expected=thanks    
+
+MARATHI THANKS
+FAIL: thanks          text=आभारी आहे       result=None       expected=thanks    
+FAIL: thanks          text=खूप धन्यवाद     result=None       expected=thanks    
+FAIL: thanks          text=धन्यवाद         result=None       expected=thanks    
+
+HINDI BYE
+PASS: bye             text=अऔिससं          result=bye        expected=bye       
+FAIL: bye             text=पुन्हा भेटू     result=None       expected=bye       
+FAIL: bye             text=चला आहे         result=None       expected=bye       
+
+MARATHI BYE
+FAIL: bye             text=पुन्हा भेटू     result=None       expected=bye       
+FAIL: bye             text=आभारी आहे       result=None       expected=bye       
+
+HINDI IDENTITY
+FAIL: identity        text=मेरा नाम क्या है result=None       expected=identity  
+FAIL: identity        text=आप कौन हैं      result=None       expected=identity  
+PASS: identity        text=tum kaun ho     result=identity   expected=identity  
+
+HINDI HELP
+FAIL: help            text=मदद             result=None       expected=help      
+FAIL: help            text=सहायता          result=None       expected=help      
+FAIL: help            text=काय करू शकता    result=None       expected=help      

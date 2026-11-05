@@ -28,23 +28,17 @@ _GREETINGS_ROMAN: Final[set[str]] = {
     "hlo", "helloo", "hii", "hellooo",
 }
 
+# Honorifics that can accompany greetings but aren't greetings themselves.
 _HONORIFICS: Final[set[str]] = {"sir", "madam", "maam", "जी", "साहब"}
 
-# Reply texts (exact — do not alter).
-REPLY_EN: Final[str] = (
-    "Welcome to Sample University! How can I help you today? You can ask about "
-    "admissions, fees, courses, events and more."
+# All greeting tokens including honorifics (checked per-token).
+_ALL_GREETINGS: Final[set[str]] = (
+    _GREETINGS_EN | _GREETINGS_HI | _GREETINGS_MR | _GREETINGS_ROMAN | _HONORIFICS
 )
-REPLY_HI: Final[str] = (
-    "सैंपल यूनिवर्सिटी में आपका स्वागत है! मैं आपकी कैसे मदद कर सकता हूँ? "
-    "आप प्रवेश, फीस, कोर्स, इवेंट्स आदि के बारे में पूछ सकते हैं।"
+# Actual greeting tokens (honorifics excluded — must contain at least one real greeting).
+_ACTUAL_GREETINGS: Final[set[str]] = (
+    _GREETINGS_EN | _GREETINGS_HI | _GREETINGS_MR | _GREETINGS_ROMAN
 )
-REPLY_MR: Final[str] = (
-    "सँपल युनिव्हर्सिटीमध्ये आपले स्वागत आहे! मी आपली कशी मदत करू शकतो? "
-    "तुम्ही प्रवेश, फी, अभ्यासक्रम, कार्यक्रम इत्यादींबद्दल विचारू शकता."
-)
-
-_REPLIES: Final[dict[str, str]] = {"en": REPLY_EN, "hi": REPLY_HI, "mr": REPLY_MR}
 
 
 def _normalize(text: str) -> str:
@@ -81,16 +75,6 @@ def detect_language(text: str, ui_language: str | None = None) -> str:
     return "en"
 
 
-# All single-token greetings + honorifics (checked per-token).
-_ALL_GREETINGS: Final[set[str]] = (
-    _GREETINGS_EN | _GREETINGS_HI | _GREETINGS_MR | _GREETINGS_ROMAN | _HONORIFICS
-)
-# Actual greeting tokens (excludes honorifics-only fallback).
-_ACTUAL_GREETINGS: Final[set[str]] = (
-    _GREETINGS_EN | _GREETINGS_HI | _GREETINGS_MR | _GREETINGS_ROMAN
-)
-
-
 def is_greeting(text: str, language: str) -> bool:
     """True only if the message is a pure greeting (no retrieval content)."""
     norm = _normalize(text)
@@ -109,6 +93,23 @@ def is_greeting(text: str, language: str) -> bool:
 
     # Must contain at least one actual greeting token (not just honorific).
     return any(token in _ACTUAL_GREETINGS for token in tokens)
+
+
+# Reply texts (exact — do not alter).
+REPLY_EN: Final[str] = (
+    "Welcome to Sample University! How can I help you today? You can ask about "
+    "admissions, fees, courses, events and more."
+)
+REPLY_HI: Final[str] = (
+    "सैंपल यूनिवर्सिटी में आपका स्वागत है! मैं आपकी कैसे मदद कर सकता हूँ? "
+    "आप प्रवेश, फीस, कोर्स, इवेंट्स आदि के बारे में पूछ सकते हैं।"
+)
+REPLY_MR: Final[str] = (
+    "सँपल युनिव्हर्सिटीमध्ये आपले स्वागत आहे! मी आपली कशी मदत करू शकतो? "
+    "तुम्ही प्रवेश, फी, अभ्यासक्रम, कार्यक्रम इत्यादींबद्दल विचारू शकता."
+)
+
+_REPLIES: Final[dict[str, str]] = {"en": REPLY_EN, "hi": REPLY_HI, "mr": REPLY_MR}
 
 
 def get_greeting_reply(language: str) -> str:
