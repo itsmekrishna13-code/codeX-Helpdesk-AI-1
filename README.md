@@ -384,9 +384,3 @@ npm run check:anon          # node script enforces "Sample University" only
 
 ## Credits
 
-- **[YOUR NAME]** — project lead and main developer
-- **[COLLEGE NAME]** — Sample University (context and knowledge‑base inspiration)
-- **GitHub**: `itsmekrishna13-code/codeX`
-- **Special thanks** to all contributors who helped with the Hindi/Marathi greeting handling, guardrails design, and knowledge‑base structuring.
-
-*Last updated: 2026-11-05. The helpdesk contact placeholders (`+91 00000 00000`, `info@sampleuniversity.example`) must be replaced before the project is used with real students.*
