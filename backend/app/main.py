@@ -90,6 +90,7 @@ class ChatRequest(BaseModel):
     """Incoming chat request from frontend."""
     question: str = Field(..., min_length=1, max_length=500, description="Student's question")
     session_id: str = Field(default="", description="Optional session ID for tracking")
+    language: str = Field(default="auto", description="UI language: en | hi | mr | auto")
 
 
 class SourceChunk(BaseModel):
@@ -216,6 +217,22 @@ async def chat(request: ChatRequest) -> ChatResponse:
 
     # Generate session_id if not provided
     session_id = request.session_id or str(uuid.uuid4())
+
+    # Greeting fast-path: pure greetings answered instantly, no retrieval / LLM.
+    from scripts.greeting import detect_language, is_greeting, get_greeting_reply
+
+    lang = detect_language(request.question, request.language or "auto")
+    if is_greeting(request.question, lang):
+        latency_ms = int((time.time() - start_time) * 1000)
+        return ChatResponse(
+            answer=get_greeting_reply(lang),
+            sources=[],
+            category="greeting",
+            llm_provider="greeting",
+            guardrail_passed=True,
+            cached=False,
+            latency_ms=latency_ms,
+        )
 
     # Step 1: Check cache first (skip LLM for repeated questions)
     from scripts.cache import cache_get, cache_set

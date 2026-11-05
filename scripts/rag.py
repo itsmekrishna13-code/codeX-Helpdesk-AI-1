@@ -89,11 +89,11 @@ CATEGORY_KEYWORDS = {
         "event kab", "upcoming event", "aane wala event",
     ],
     "sports": [
-        "sport", "sports", "cricket", "football", "basketball", "volleyball",
+        "sport", "sports", "cricket", "basketball", "volleyball",
         "athletics", "badminton", "chess", "table tennis", "sports ground",
         "sports arena", "indoor stadium", "gymnasium", "swimming pool",
         "annual sports meet", "sports meet", "sports tournament",
-        "kreeda", "खेल", "क्रिकेट", "फुटबॉल", "खेलकूद",
+        "kreeda", "खेल", "क्रिकेट", "खेलकूद",
     ],
     "facilities": [
         "hostel", "transport", "bus", "library", "canteen", "medical",

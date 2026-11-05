@@ -1,13 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sendChat, sendFeedback } from "@/lib/api";
-import { CHAT_LANGUAGE, FALLBACK_CONFIDENCE, MAX_INPUT_CHARS, STREAMING_ENABLED } from "@/lib/constants";
+import { FALLBACK_CONFIDENCE, MAX_INPUT_CHARS, STREAMING_ENABLED } from "@/lib/constants";
 import { isAborted, toApiError } from "@/lib/errors";
 import { cleanInput } from "@/lib/sanitize";
 import { normalizeSources } from "@/lib/sources";
 import { loadConversations, saveConversations } from "@/lib/storage";
 import { streamChat } from "@/lib/stream";
 import { uid } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 import { useSession } from "./useSession";
 import type { ChatResponse } from "@/types/api";
 import type { ChatStatus, Conversation, Message, Rating } from "@/types/chat";
@@ -34,6 +35,7 @@ function finalize(m: Message, meta: Partial<ChatResponse>): Message {
 
 export function useChat() {
   const { activeId, select, restore } = useSession();
+  const { lang } = useLanguage();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<ChatStatus>("idle");
@@ -92,7 +94,7 @@ export function useChat() {
 
       const ctrl = new AbortController();
       abortRef.current = ctrl;
-      const req = { message: text, language: CHAT_LANGUAGE, session_id: convId };
+      const req = { message: text, language: lang, session_id: convId };
       let gotToken = false;
 
       try {
