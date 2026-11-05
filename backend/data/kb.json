@@ -528,7 +528,7 @@
       "Helpdesk",
       "Contact Office"
     ],
-    "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base. Helpdesk contact number: +91 00000 00000. Email: info@sampleuniversity.example. Office hours: Monday to Saturday, 9 AM to 5 PM.",
+    "text": "Students can contact the college helpdesk office for questions about notices, events, results and other matters that are not in the knowledge base. Helpdesk contact number: +91 00000 00000. Email: info@sampleuniversity.example. Office hours: Monday to Saturday, 9 AM to 5 PM. (Contact details are managed in guardrails.py — update there to change everywhere.)",
     "source": "Sample University - contact"
   },
   {
