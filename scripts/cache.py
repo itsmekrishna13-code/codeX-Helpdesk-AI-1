@@ -20,28 +20,33 @@ _hits = 0
 _misses = 0
 
 
-def get_cache_key(question: str) -> str:
+def get_cache_key(question: str, language: str = "auto") -> str:
     """Normalize question text for cache lookup.
 
     Args:
         question: Raw user question string
+        language: UI language the answer was produced in (en | hi | mr | auto).
+            Included in the key so the same question asked in a different UI
+            language never returns an answer in the wrong language.
 
     Returns:
         Normalized lowercase string with stripped whitespace and
-        collapsed multiple spaces.
+        collapsed multiple spaces, prefixed with the language.
     """
     normalized = question.strip().lower()
     # Collapse multiple spaces into one
     while "  " in normalized:
         normalized = normalized.replace("  ", " ")
-    return normalized
+    lang = (language or "auto").strip().lower()
+    return f"{lang}|{normalized}"
 
 
-def cache_get(question: str) -> dict | None:
+def cache_get(question: str, language: str = "auto") -> dict | None:
     """Retrieve cached result for a question.
 
     Args:
         question: User's question to look up in cache
+        language: UI language that produced the cached answer
 
     Returns:
         Cached result dict if found and not expired, None otherwise.
@@ -49,7 +54,7 @@ def cache_get(question: str) -> dict | None:
     global _hits, _misses
 
     with _cache_lock:
-        key = get_cache_key(question)
+        key = get_cache_key(question, language)
 
         if key not in _cache:
             _misses += 1
@@ -71,17 +76,18 @@ def cache_get(question: str) -> dict | None:
         return entry["value"]
 
 
-def cache_set(question: str, result: dict) -> None:
+def cache_set(question: str, result: dict, language: str = "auto") -> None:
     """Store result in cache with TTL timestamp.
 
     Args:
         question: User's question (will be normalized)
         result: Result dict to cache (answer, sources, etc.)
+        language: UI language the answer was produced in
     """
     global _max_size
 
     with _cache_lock:
-        key = get_cache_key(question)
+        key = get_cache_key(question, language)
 
         # Remove existing entry if key already exists (update)
         if key in _cache:

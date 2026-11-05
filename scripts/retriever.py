@@ -7,6 +7,7 @@ so the guardrail answers "I don't have that information" instead of inventing on
 
 import os
 import re
+import time
 
 import httpx
 from dotenv import load_dotenv
@@ -79,6 +80,75 @@ def score_chunk(question: str, content: str) -> int:
         if len(token) > 4 and token in lowered:
             score += 1
     return score
+
+
+# Documents are looked up once and cached for a few minutes: the citation
+# metadata (title / link / last_updated) is static and must not add a Supabase
+# round-trip to every chat request.
+_DOC_CACHE: dict = {"data": None, "fetched_at": 0.0}
+_DOC_TTL_SECONDS = 300
+
+
+def _fetch_documents() -> dict[str, dict]:
+    """Map document_id -> citation metadata. Returns {} when unavailable."""
+    now = time.time()
+    cached = _DOC_CACHE["data"]
+    if cached is not None and (now - _DOC_CACHE["fetched_at"]) < _DOC_TTL_SECONDS:
+        return cached
+
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        return {}
+
+    try:
+        response = httpx.get(
+            SUPABASE_URL + "/rest/v1/documents",
+            headers=_headers(),
+            params={"select": "id,title,source_link,last_updated"},
+            timeout=10,
+        )
+        if response.status_code != 200:
+            return {}
+        rows = response.json()
+        if not isinstance(rows, list):
+            return {}
+        mapping = {
+            str(row.get("id")): {
+                "title": row.get("title") or "",
+                "link": row.get("source_link") or None,
+                "last_updated": row.get("last_updated") or None,
+            }
+            for row in rows
+            if isinstance(row, dict) and row.get("id") is not None
+        }
+        _DOC_CACHE["data"] = mapping
+        _DOC_CACHE["fetched_at"] = now
+        return mapping
+    except Exception:
+        return {}
+
+
+_KB_TITLE_RE = re.compile(r"^\[KB:\s*([^\]]+)\]")
+
+
+def _fallback_title(content: str) -> str:
+    """Derive a readable title when the documents table has no row for a chunk."""
+    match = _KB_TITLE_RE.match((content or "").strip())
+    if match:
+        return match.group(1).replace("_", " ").strip()
+    return ""
+
+
+def _attach_citations(chunks: list[dict]) -> list[dict]:
+    """Add title / link / last_updated to each chunk so the UI can cite it."""
+    if not chunks:
+        return chunks
+    documents = _fetch_documents()
+    for chunk in chunks:
+        document = documents.get(str(chunk.get("document_id"))) or {}
+        chunk["title"] = document.get("title") or _fallback_title(chunk.get("content", ""))
+        chunk["link"] = document.get("link")
+        chunk["last_updated"] = document.get("last_updated")
+    return chunks
 
 
 def _fetch_candidates(query_category: str | None) -> list[dict]:
@@ -246,7 +316,7 @@ def retrieve(
             relevant = ranked
         candidates = relevant
 
-    return _diverse_top(candidates, match_count)
+    return _attach_citations(_diverse_top(candidates, match_count))
 
 
 if __name__ == "__main__":
