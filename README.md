@@ -41,17 +41,19 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/v1/health` | Server + Supabase + cache status |
-| POST | `/api/v1/chat` | Full RAG answer with sources |
+| GET | `/api/v1/health` | Server + Supabase + cache status (`/health` alias for uptime pingers) |
+| GET | `/version` | Deployed version + commit (no secrets) |
+| POST | `/api/v1/chat` | Full RAG answer with sources, language, confidence, follow-ups |
+| POST | `/api/v1/chat/stream` | Same answer as SSE events (`answer`, `sources`, `done`) |
 | GET | `/api/v1/notices` | Paginated notices |
-| POST | `/api/v1/feedback` | Thumbs up/down on an answer |
+| POST | `/api/v1/feedback` | Thumbs up/down on an answer (`chat_log_id` links it to the exact answer) |
 | GET | `/api/v1/analytics` | Aggregated stats (admin secret) |
 | GET | `/api/v1/cache/stats` | Cache statistics |
 
 ## Tests
 
 ```bash
-py -m pytest          # 67 tests, no network required
+py -m pytest          # 205 tests, no network required
 py scripts/check_anonymity.py   # submission-safety check
 ```
 
