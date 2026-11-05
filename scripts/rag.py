@@ -62,9 +62,9 @@ CATEGORY_KEYWORDS = {
         "समय सारणी", "timetable kab", "schedule kab", "calendar kab",
     ],
     "notices": [
-        "notice", "notices", "circular", "announcement", "event", "events",
-        "fest", "seminar", "workshop", "सूचना", "नोटीस", "परिपत्रक", "कार्यक्रम",
-        "notice kab", "event kab",
+        "notice", "notices", "circular", "announcement",
+        "fest", "seminar", "workshop", "सूचना", "नोटीस", "परिपत्रक",
+        "notice kab",
     ],
     "departments": [
         "department", "departments", "course", "courses", "program", "programs",

@@ -496,66 +496,6 @@
     "source": "Sample University - notices"
   },
   {
-    "id": "kb_event_independence_day",
-    "category": "events",
-    "title": "Independence Day Flag Hoisting",
-    "aliases": [
-      "Independence Day",
-      "Flag Hoisting",
-      "Independence Day Ceremony"
-    ],
-    "text": "The Independence Day flag hoisting ceremony was held on 15 Aug 2025 at the campus.",
-    "source": "Sample University - events"
-  },
-  {
-    "id": "kb_event_tech_tiq",
-    "category": "events",
-    "title": "Tech IQ Challenge",
-    "aliases": [
-      "Tech IQ",
-      "Tech Quiz",
-      "Technology Quiz"
-    ],
-    "text": "The test your tech IQ event was held on 14 Aug 2025, inviting students to test and celebrate technology knowledge.",
-    "source": "Sample University - events"
-  },
-  {
-    "id": "kb_event_pantaloons",
-    "category": "events",
-    "title": "Pantaloons Campus Visit",
-    "aliases": [
-      "Pantaloons",
-      "Pantaloons Event",
-      "Campus Visit"
-    ],
-    "text": "Pantaloons visited the campus for a student engagement event on 31 Jul 2025.",
-    "source": "Sample University - events"
-  },
-  {
-    "id": "kb_event_startup_clinic",
-    "category": "events",
-    "title": "Entrepreneurship Startup Clinic",
-    "aliases": [
-      "Startup Clinic",
-      "Startup Event",
-      "Entrepreneurship Event"
-    ],
-    "text": "The entrepreneurship and start-up clinic session was held on 28 Jul 2025.",
-    "source": "Sample University - events"
-  },
-  {
-    "id": "kb_event_robotics_3d_printing",
-    "category": "events",
-    "title": "Robotics and 3D Printing Workshop",
-    "aliases": [
-      "Robotics Workshop",
-      "3D Printing",
-      "Robotics Event"
-    ],
-    "text": "The computer science and information technology department organised a robotics and 3D-printing workshop on 25 Jul 2025.",
-    "source": "Sample University - events"
-  },
-  {
     "id": "kb_campus_facilities",
     "category": "campus",
     "title": "Campus Facilities",
@@ -950,7 +890,11 @@
     "id": "kb_faculty_dr-a-b-sharma",
     "category": "faculty_individual",
     "title": "Dr. A. B. Sharma, Principal",
-    "aliases": ["Dr. A. B. Sharma", "Principal", "Administration"],
+    "aliases": [
+      "Dr. A. B. Sharma",
+      "Principal",
+      "Administration"
+    ],
     "text": "Dr. A. B. Sharma is the Principal of Administration at Sample University with qualification Ph.D. (Physics).",
     "source": "Sample University - college website"
   },
@@ -958,7 +902,11 @@
     "id": "kb_faculty_dr-p-k-verma",
     "category": "faculty_individual",
     "title": "Dr. P. K. Verma, Head, Computer Science",
-    "aliases": ["Dr. P. K. Verma", "Head, Computer Science", "Technology"],
+    "aliases": [
+      "Dr. P. K. Verma",
+      "Head, Computer Science",
+      "Technology"
+    ],
     "text": "Dr. P. K. Verma is the Head, Computer Science of Technology at Sample University with qualification Ph.D. (CS).",
     "source": "Sample University - college website"
   },
@@ -966,7 +914,11 @@
     "id": "kb_faculty_dr-s-r-iyer",
     "category": "faculty_individual",
     "title": "Dr. S. R. Iyer, Head, Commerce",
-    "aliases": ["Dr. S. R. Iyer", "Head, Commerce", "Commerce"],
+    "aliases": [
+      "Dr. S. R. Iyer",
+      "Head, Commerce",
+      "Commerce"
+    ],
     "text": "Dr. S. R. Iyer is the Head, Commerce of Commerce at Sample University with qualification Ph.D. (Commerce).",
     "source": "Sample University - college website"
   },
@@ -974,7 +926,11 @@
     "id": "kb_faculty_prof-m-k-joshi",
     "category": "faculty_individual",
     "title": "Prof. M. K. Joshi, Associate Professor",
-    "aliases": ["Prof. M. K. Joshi", "Associate Professor", "Science"],
+    "aliases": [
+      "Prof. M. K. Joshi",
+      "Associate Professor",
+      "Science"
+    ],
     "text": "Prof. M. K. Joshi is the Associate Professor of Science at Sample University with qualification M.Sc. (Mathematics).",
     "source": "Sample University - college website"
   },
@@ -982,7 +938,11 @@
     "id": "kb_faculty_dr-r-s-nair",
     "category": "faculty_individual",
     "title": "Dr. R. S. Nair, Head, English",
-    "aliases": ["Dr. R. S. Nair", "Head, English", "Arts"],
+    "aliases": [
+      "Dr. R. S. Nair",
+      "Head, English",
+      "Arts"
+    ],
     "text": "Dr. R. S. Nair is the Head, English of Arts at Sample University with qualification Ph.D. (English).",
     "source": "Sample University - college website"
   },
@@ -990,7 +950,11 @@
     "id": "kb_faculty_prof-a-deshmukh",
     "category": "faculty_individual",
     "title": "Prof. A. Deshmukh, Assistant Professor",
-    "aliases": ["Prof. A. Deshmukh", "Assistant Professor", "Commerce"],
+    "aliases": [
+      "Prof. A. Deshmukh",
+      "Assistant Professor",
+      "Commerce"
+    ],
     "text": "Prof. A. Deshmukh is the Assistant Professor of Commerce at Sample University with qualification M.Com.",
     "source": "Sample University - college website"
   },
@@ -998,7 +962,11 @@
     "id": "kb_faculty_dr-v-k-rao",
     "category": "faculty_individual",
     "title": "Dr. V. K. Rao, Head, Physics",
-    "aliases": ["Dr. V. K. Rao", "Head, Physics", "Science"],
+    "aliases": [
+      "Dr. V. K. Rao",
+      "Head, Physics",
+      "Science"
+    ],
     "text": "Dr. V. K. Rao is the Head, Physics of Science at Sample University with qualification Ph.D. (Physics).",
     "source": "Sample University - college website"
   },
@@ -1006,8 +974,103 @@
     "id": "kb_faculty_prof-n-sharma",
     "category": "faculty_individual",
     "title": "Prof. N. Sharma, Assistant Professor",
-    "aliases": ["Prof. N. Sharma", "Assistant Professor", "Arts"],
+    "aliases": [
+      "Prof. N. Sharma",
+      "Assistant Professor",
+      "Arts"
+    ],
     "text": "Prof. N. Sharma is the Assistant Professor of Arts at Sample University with qualification M.A. (Economics).",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_annual_sports_meet_2026",
+    "category": "events",
+    "title": "Annual Sports Meet 2026",
+    "aliases": [
+      "Annual Sports Meet",
+      "Sports Meet",
+      "15 December",
+      "खेलकूद",
+      "वार्षिक खेल",
+      "upcoming events",
+      "sports events"
+    ],
+    "text": "Sample University upcoming events: Annual Sports Meet will be held on 15 December 2026 at Sports Ground, 9:00 AM. वार्षिक खेलकूद 15 दिसंबर 2026 को Sports Ground पर सुबह 9:00 बजे होगा। Upcoming sports events include track, field and team competitions.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_cultural_fest_2026",
+    "category": "events",
+    "title": "Cultural Fest 2026",
+    "aliases": [
+      "Cultural Fest",
+      "सांस्कृतिक उत्सव",
+      "20 December",
+      "सांस्कृतिक कार्यक्रम",
+      "upcoming events",
+      "cultural events"
+    ],
+    "text": "Sample University upcoming events: Cultural Fest will be held on 20 December 2026 at Auditorium, 10:00 AM. सांस्कृतिक उत्सव 20 दिसंबर 2026 को Auditorium पर सुबह 10:00 बजे होगा। Upcoming cultural events include music, dance and drama performances.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_science_exhibition_2027",
+    "category": "events",
+    "title": "Science Exhibition 2027",
+    "aliases": [
+      "Science Exhibition",
+      "विज्ञान प्रदर्शनी",
+      "05 January",
+      "साइंस एग्जिबिशन",
+      "upcoming events",
+      "science events"
+    ],
+    "text": "Sample University upcoming events: Science Exhibition will be held on 05 January 2027 at Science Block, 11:00 AM. विज्ञान प्रदर्शनी 05 जनवरी 2027 को Science Block पर सुबह 11:00 बजे होगी। Upcoming science events include student projects and experiments display.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_placement_drive_2027",
+    "category": "events",
+    "title": "Placement Drive 2027",
+    "aliases": [
+      "Placement Drive",
+      "प्लेसमेंट ड्राइव",
+      "12 January",
+      "प्लेसमेंट कार्यक्रम",
+      "upcoming events",
+      "placement events"
+    ],
+    "text": "Sample University upcoming events: Placement Drive will be held on 12 January 2027 at Seminar Hall, 9:30 AM. प्लेसमेंट ड्राइव 12 जनवरी 2027 को Seminar Hall पर सुबह 9:30 बजे होगा। Upcoming placement events include company interviews and job offers.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_hackathon_2027",
+    "category": "events",
+    "title": "Hackathon 2027",
+    "aliases": [
+      "Hackathon",
+      "हैकाथॉन",
+      "20 January",
+      "हैकाथॉन कार्यक्रम",
+      "upcoming events",
+      "coding events"
+    ],
+    "text": "Sample University upcoming events: Hackathon 2027 will be held on 20 January 2027 at Computer Lab, 9:00 AM. हैकाथॉन 2027 20 जनवरी 2027 को Computer Lab पर सुबह 9:00 बजे होगा। Upcoming coding events include programming competitions.",
+    "source": "Sample University - college website"
+  },
+  {
+    "id": "kb_event_convocation_2027",
+    "category": "events",
+    "title": "Convocation Ceremony 2027",
+    "aliases": [
+      "Convocation",
+      "दीक्षांत समारोह",
+      "28 January",
+      "दीक्षांत",
+      "upcoming events",
+      "ceremony events"
+    ],
+    "text": "Sample University upcoming events: Convocation Ceremony will be held on 28 January 2027 at Auditorium, 10:00 AM. दीक्षांत समारोह 28 जनवरी 2027 को Auditorium पर सुबह 10:00 बजे होगा। Upcoming ceremony events include degree distribution and guest speech.",
     "source": "Sample University - college website"
   }
 ]
