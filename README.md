@@ -125,7 +125,7 @@ codeX/
 │   ├── app/          # Next.js pages & layout
 │   ├── components/   # UI components (Button, Badge, etc.)
 │   └── hooks/        # useVoice.ts (browser speech recognition)
-├── scripts/          # one‑off helpers (add_helper.py, add_upcoming_events.py, fix_greeting.py)
+├── dev-files/scripts/    # one‑off helpers (moved from root: add_helper.py, add_upcoming_events.py, fix_greeting.py)
 ├── tests/            # 205 pytest tests (greeting, smalltalk, guardrails, RAG routing, anonymity)
 ├── docs/             # AUDIT_FINAL_REPORT.md, MANUAL_CHECKS.md, loop_log.md, audit_bank.py
 ├── .env.example      # placeholder env vars (NEVER commit .env)
