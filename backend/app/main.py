@@ -23,6 +23,19 @@ from app.api.v1.stream import router as stream_router
 
 settings = get_settings()
 
+def _has_question_words(text: str) -> bool:
+    """Check if the text contains question words indicating it is not a pure greeting."""
+    import re
+    question_words = {"what", "how", "why", "when", "where", "which", "who", "whom"}
+    normalized = text.lower()
+    normalized = re.sub(r"[^\w\s\u0900-\u097F]", " ", normalized)
+    tokens = normalized.split()
+    for token in tokens:
+        clean = token.strip(".,;:!?'\"")
+        if clean.lower() in question_words:
+            return True
+    return False
+
 app = FastAPI(
     title=f"{settings.college_name} Helpdesk API",
     version="0.2.0",
@@ -275,7 +288,10 @@ async def chat(request: ChatRequest) -> ChatResponse:
     from scripts.greeting import detect_language, is_greeting, get_greeting_reply
 
     lang = detect_language(request.question, ui_language)
-    if is_greeting(request.question, lang):
+    # Pure greeting — no question content — answer instantly.
+    # If the user combined a greeting with a question (e.g. "hi what are the fees"),
+    # the greeting fast-path is skipped and the question goes to the RAG pipeline.
+    if is_greeting(request.question, lang) and not _has_question_words(request.question):
         latency_ms = int((time.time() - start_time) * 1000)
         return ChatResponse(
             answer=get_greeting_reply(lang),
