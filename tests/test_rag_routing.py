@@ -18,7 +18,7 @@ class TestDetectCategory:
             ("What scholarships are available?", "scholarships"),
             ("How does the placement cell help?", "placement"),
             ("What are the library rules?", "rules"),
-            ("Which departments does the university have?", "departments"),
+            ("Which departments does the university have?", "courses"),
             ("बी.कॉम की फीस कितनी है?", "fees"),
             ("प्रवेश के लिए आवेदन कैसे करें?", "admission"),
             ("परीक्षेचा निकाल कधी येईल?", "exam"),
