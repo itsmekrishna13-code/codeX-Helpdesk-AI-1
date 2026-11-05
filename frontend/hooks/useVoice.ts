@@ -22,14 +22,7 @@ interface ListenOpts {
   onError?: (code: string) => void;
 }
 
-// If the server endpoint turns out not to exist, stop trying it for the rest of the session.
-let serverVoiceUnavailable = false;
-
-const MAX_RECORD_MS = 30_000;
-const SILENCE_MS = 1_500; // stop after this long without speech
-const NO_SPEECH_MS = 8_000; // give up if nobody speaks at all
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicitany */
 export function useVoice() {
   const [supported, setSupported] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
@@ -61,7 +54,8 @@ export function useVoice() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
-      onError?.((e as DOMException)?.name === "NotAllowedError" ? "not-allowed" : "audio-capture");
+      const errName = (e as DOMException)?.name === "NotAllowedError" ? "not-allowed" : "audio-capture";
+      onError?.(errName);
       return;
     }
 
@@ -85,6 +79,7 @@ export function useVoice() {
     };
 
     // Silence detection: stop automatically a moment after the person finishes speaking.
+    // Do NOT abort on short silence in the first 5 seconds.
     try {
       audioCtx = new AudioContext();
       const analyser = audioCtx.createAnalyser();
@@ -104,7 +99,8 @@ export function useVoice() {
           heard = true;
           lastLoud = now;
         }
-        if ((heard && now - lastLoud > SILENCE_MS) || (!heard && now - started > NO_SPEECH_MS)) {
+        // CHANGED: only abort after 5000ms of silence, not before
+        if ((heard && now - lastLoud > 5_000) || (!heard && now - started > NO_SPEECH_MS)) {
           recorder.stop();
           return;
         }
@@ -142,6 +138,7 @@ export function useVoice() {
     setListening(true);
   }, []);
 
+
   // ---- Browser path: Web Speech API (needs a language, so it uses the device language) ----
   const browserListen = useCallback(({ onResult, onError }: ListenOpts) => {
     const w = window as any;
@@ -162,7 +159,19 @@ export function useVoice() {
     r.onerror = (e: any) => {
       failed = true;
       setListening(false);
-      onError?.(e.error);
+      // MAP browser error codes to distinct user-facing messages
+      const errorMap: Record<string, string> = {
+        "no-speech": "I didn't catch that. Try again and speak clearly.",
+        "audio-capture": "Mic not found. Please check your audio devices.",
+        "not-allowed": "Permission denied. Please enable microphone access in Chrome settings.",
+        "language-not-supported": "Language not supported. Please try English.",
+        "network": "Network error. Please check your internet connection and try again.",
+      };
+      const code = e.error ?? "network";
+      const message = errorMap[code] ?? "Speech recognition error. Try again.";
+      // Log the raw error code for debugging
+      console.error("SpeechRecognition error code:", code);
+      onError?.(message);
     };
     r.onend = () => {
       setListening(false);
