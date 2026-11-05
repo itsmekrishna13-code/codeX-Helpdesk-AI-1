@@ -11,22 +11,21 @@ A college helpdesk chatbot that answers student questions in English, Hindi, and
 1. [Problem & Solution](#problem--solution)
 2. [Features](#features)
 3. [Demo Questions](#demo-questions)
-4. [Architecture](#architecture)
-5. [Tech Stack](#tech-stack)
-6. [How Answers Stay Trustworthy](#how-answers-stay-trustworthy)
-7. [Project Structure](#project-structure)
-8. [Getting Started](#getting-started)
-9. [Configuration](#configuration)
-10. [Updating the Knowledge Base](#updating-the-knowledge-base)
-11. [Testing and Evaluation](#testing-and-evaluation)
-12. [Deployment](#deployment)
-13. [API Reference](#api-reference)
-14. [Troubleshooting](#troubleshooting)
-15. [Known Limitations & Roadmap](#known-limitations--roadmap)
-16. [Contributing](#contributing)
-17. [Security](#security)
-18. [License](#license)
-19. [Credits](#credits)
+4. [Tech Stack](#tech-stack)
+5. [How Answers Stay Trustworthy](#how-answers-stay-trustworthy)
+6. [Project Structure](#project-structure)
+7. [Getting Started](#getting-started)
+8. [Configuration](#configuration)
+9. [Updating the Knowledge Base](#updating-the-knowledge-base)
+10. [Testing and Evaluation](#testing-and-evaluation)
+11. [Deployment](#deployment)
+12. [API Reference](#api-reference)
+13. [Troubleshooting](#troubleshooting)
+14. [Known Limitations & Roadmap](#known-limitations--roadmap)
+15. [Contributing](#contributing)
+16. [Security](#security)
+17. [License](#license)
+18. [Credits](#credits)
 
 ---
 
@@ -49,8 +48,8 @@ A college helpdesk chatbot that answers student questions in English, Hindi, and
 
 ### Answer Quality and Safety
 - **Retrieval‑grounded**: every answer traces to a source chunk from `kb.json` with title and confidence score
-- **No guessing**: if the information is not in the knowledge base, the bot says "I don't have that information" and gives helpdesk contact
-- **Out‑of‑scope refusal**: queries about topics not in the knowledge base (e.g., "Who will win the election?") → polite refusal + helpdesk phone/email
+- **No guessing**: if the information is not in the knowledge base, the bot says "I don't have that information"
+- **Out‑of‑scope refusal**: queries about topics not in the knowledge base (e.g., "Who will win the election?") → polite refusal + helpdesk contact
 - **Prompt‑injection guardrail**: detects and rejects clear instruction‑override attempts
 - **Input length limit**: `500` characters max — longer messages are rejected with a clear error
 - **Voice input**: browser SpeechRecognition (Chrome only) — microphone permission required
@@ -82,37 +81,6 @@ A college helpdesk chatbot that answers student questions in English, Hindi, and
 | `faq` | English | Out‑of‑scope: "I don't have that information in the university database. Please contact the college helpdesk: phone +91 00000 00000 or email info@sampleuniversity.example (Mon–Sat 9–5)" |
 | `thank you` | Hinglish | Instant reply: "Aapka swagat hai! Sample University ke baare mein koi aur sawaal ho to poochhiye." |
 | `mujhe help chahiye` | Hindi | Help reply listing available topics + helpdesk contact |
-
----
-
-## Architecture
-
-```mermaid
-flowchart TD
-    UI[Next.js Frontend<br/>(page.tsx, components/ui)] -->|POST /api/v1/chat| API[FastAPI Backend<br/>(main.py)]
-    API -->|intent router| Router[scripts/smalltalk.py<br/>scripts/greeting.py]
-    Router -->|pure greeting| FastPath[main.py greeting fast‑path<br/>instant welcome reply]
-    Router -->|greeting + question| Retrieval[main.py RAG pipeline<br/>cache → retrieve → LLM → guardrail → log]
-    Retrieval -->|grounded answer| API
-    API -->|JSON response| UI
-    Router -->|smalltalk| Smalltalk[scripts/smalltalk.py<br/>instant reply, no LLM]
-    Router -->|out‑of‑scope| Fallback[main.py fallback<br/>"I don't have that information…" + helpdesk]
-```
-
-### Component Table
-
-| Folder | Purpose |
-|---|---|
-| `frontend/app` | Next.js 16 pages & UI components |
-| `frontend/components/ui` | Button, Badge, Card, Input, Modal, etc. |
-| `frontend/hooks/useVoice` | Browser SpeechRecognition hook |
-| `backend/app/main.py` | FastAPI app, greeting fast‑path, RAG pipeline, guardrails |
-| `backend/data/kb.json` | Structured knowledge base (records with id, category, title, aliases, text, source) |
-| `scripts/greeting.py` | Greeting detection, language routing, `_has_question_words()` |
-| `scripts/smalltalk.py` | EN/HI/MR tiny‑talk: thanks, bye, identity, help |
-| `scripts/guardrails.py` | Helpdesk contact (single source), CORS, prompt‑injection detection |
-| `scripts/ingest_kb.py` | KB → Supabase chunks ingestion (idempotent) |
-| `scripts/check_anonymity.py` | CI guard: no real institution names in tracked files |
 
 ---
 
@@ -185,7 +153,7 @@ cd codeX
 ```bash
 cd backend
 python -m venv .venv
-.\.venv\Scripts\activate   # Windows
+.\\.venv\\Scripts\\activate   # Windows
 source .venv/bin/activate   # macOS / Linux
 pip install -r requirements.txt
 ```
@@ -421,5 +389,4 @@ npm run check:anon          # node script enforces "Sample University" only
 - **GitHub**: `itsmekrishna13-code/codeX`
 - **Special thanks** to all contributors who helped with the Hindi/Marathi greeting handling, guardrails design, and knowledge‑base structuring.
 
----
-*Last updated: $(date +%Y-%m-%d). The helpdesk contact placeholders (`+91 00000 00000`, `info@sampleuniversity.example`) must be replaced before the project is used with real students.*
+*Last updated: 2026-11-05. The helpdesk contact placeholders (`+91 00000 00000`, `info@sampleuniversity.example`) must be replaced before the project is used with real students.*
