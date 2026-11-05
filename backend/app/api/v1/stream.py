@@ -28,6 +28,9 @@ class ChatStreamRequest(BaseModel):
     session_id: str = Field(
         default="", description="Optional session ID for tracking"
     )
+    language: str = Field(
+        default="auto", description="UI language: en | hi | mr | auto"
+    )
 
 
 @router.post("/chat/stream")
@@ -45,13 +48,22 @@ async def chat_stream(payload: ChatStreamRequest):
             return
 
         try:
-            result = rag_answer(validation["cleaned"])
+            result = rag_answer(validation["cleaned"], ui_language=payload.language or "auto")
             if not result.get("guardrail_passed"):
-                yield "event: error\ndata: " + json.dumps({"message": result.get("answer", "Unable to answer")}) + "\n\n"
+                yield "event: error\ndata: " + json.dumps({"message": result.get("answer", "Unable to answer")}, ensure_ascii=False) + "\n\n"
                 return
             yield "event: answer\ndata: " + json.dumps({"content": result.get("answer", "")}, ensure_ascii=False) + "\n\n"
             yield "event: sources\ndata: " + json.dumps({"content": result.get("sources", [])}, ensure_ascii=False) + "\n\n"
-            yield "event: done\ndata: {\"status\":\"complete\"}\n\n"
+            yield "event: done\ndata: " + json.dumps(
+                {
+                    "status": "complete",
+                    "language": result.get("language", "en"),
+                    "confidence": result.get("confidence", 0.0),
+                    "follow_ups": result.get("follow_ups", []),
+                    "category": result.get("category"),
+                },
+                ensure_ascii=False,
+            ) + "\n\n"
         except Exception:
             yield "event: error\ndata: {\"message\":\"Unable to process request\"}\n\n"
 

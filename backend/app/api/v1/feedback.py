@@ -56,29 +56,41 @@ async def submit_feedback(payload: dict) -> dict:
     if rating not in ("up", "down"):
         return {"status": "error", "detail": "rating must be 'up' or 'down'"}
 
-    # ---------- Try to find matching chat_log_id ----------
+    # ---------- Prefer the chat_log_id sent by the client ----------
+    # The client knows exactly which logged answer it is rating, so an explicit
+    # id is more reliable than a session+question lookup (and survives PII
+    # redaction in the stored question).
     chat_log_id: int | None = None
-    try:
-        settings = get_settings()
-        base_url = settings.supabase_url.rstrip("/")
-        headers = {
-            "apikey": settings.supabase_service_key,
-            "Authorization": f"Bearer {settings.supabase_service_key}",
-            "Content-Type": "application/json",
-        }
-        # Look for the most recent chat_log matching this session_id + question
-        resp = httpx.get(
-            f"{base_url}/rest/v1/chat_logs",
-            headers=headers,
-            params={"session_id": f"eq.{session_id}", "question": f"eq.{question}", "limit": "1", "order": "created_at.desc"},
-            timeout=10,
-        )
-        if resp.status_code == 200:
-            data = resp.json()
-            if data and isinstance(data, list) and len(data) > 0:
-                chat_log_id = data[0]["id"]
-    except Exception:
-        pass  # chat_log lookup is best-effort; never blocks feedback persist
+    raw_id = payload.get("chat_log_id")
+    if raw_id not in (None, ""):
+        try:
+            chat_log_id = int(raw_id)
+        except (TypeError, ValueError):
+            chat_log_id = None
+
+    # ---------- Otherwise find matching chat_log_id ----------
+    if chat_log_id is None:
+        try:
+            settings = get_settings()
+            base_url = settings.supabase_url.rstrip("/")
+            headers = {
+                "apikey": settings.supabase_service_key,
+                "Authorization": f"Bearer {settings.supabase_service_key}",
+                "Content-Type": "application/json",
+            }
+            # Look for the most recent chat_log matching this session_id + question
+            resp = httpx.get(
+                f"{base_url}/rest/v1/chat_logs",
+                headers=headers,
+                params={"session_id": f"eq.{session_id}", "question": f"eq.{question}", "limit": "1", "order": "created_at.desc"},
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                if data and isinstance(data, list) and len(data) > 0:
+                    chat_log_id = data[0]["id"]
+        except Exception:
+            pass  # chat_log lookup is best-effort; never blocks feedback persist
 
     # ---------- Persist to feedback table ----------
     if chat_log_id is None:
@@ -98,13 +110,21 @@ async def submit_feedback(payload: dict) -> dict:
             "apikey": settings.supabase_service_key,
             "Authorization": f"Bearer {settings.supabase_service_key}",
             "Content-Type": "application/json",
+            # Without this Supabase answers 201 with an empty body, so the id
+            # could not be read back (json() would raise).
+            "Prefer": "return=representation",
         }
         url = f"{base_url}/rest/v1/feedback"
         resp = httpx.post(url, headers=headers, json=payload_db, timeout=10)
 
         if resp.status_code in (200, 201):
             # Supabase returns the inserted row; extract the id
-            inserted = resp.json()
+            try:
+                inserted = resp.json()
+            except ValueError:
+                inserted = None
+            if isinstance(inserted, list) and inserted:
+                inserted = inserted[0]
             fdb_id = inserted.get("id") if isinstance(inserted, dict) else None
             return {"status": "ok", "feedback_id": fdb_id}
 

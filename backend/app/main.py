@@ -98,6 +98,9 @@ class SourceChunk(BaseModel):
     id: str = ""
     content: str = ""
     category: str = ""
+    title: str = ""
+    link: str | None = None
+    last_updated: str | None = None
 
 
 class ChatResponse(BaseModel):
@@ -109,12 +112,17 @@ class ChatResponse(BaseModel):
     guardrail_passed: bool
     cached: bool = False
     latency_ms: int = 0
+    language: str = "en"
+    confidence: float = 0.0
+    follow_ups: list[str] = Field(default_factory=list)
+    chat_log_id: str | None = None
 
 
 class ErrorResponse(BaseModel):
     """Clean error response — raw errors kabhi nahi."""
     error: str
     detail: str = ""
+    request_id: str = ""
 
 
 # ---------- Global error handlers ----------
@@ -124,7 +132,11 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     """Clean HTTP error responses."""
     return JSONResponse(
         status_code=exc.status_code,
-        content={"error": "request_failed", "detail": str(exc.detail)},
+        content={
+            "error": "request_failed",
+            "detail": str(exc.detail),
+            "request_id": getattr(request.state, "request_id", ""),
+        },
     )
 
 
@@ -136,29 +148,51 @@ async def global_exception_handler(request: Request, exc: Exception):
         content={
             "error": "internal_server_error",
             "detail": "Something went wrong. Please try again.",
+            "request_id": getattr(request.state, "request_id", ""),
         },
     )
 
 
-# ---------- Middleware: rate limiting ----------
+# ---------- Middleware: request id + rate limiting ----------
+
+def _client_ip(request: Request) -> str:
+    """Real client IP behind Render/Vercel proxies.
+
+    Render terminates TLS at its proxy, so ``request.client.host`` is often the
+    proxy address and every student would share one rate-limit bucket. The
+    left-most X-Forwarded-For entry is the originating client.
+    """
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    if real_ip:
+        return real_ip
+    return request.client.host if request.client else "unknown"
+
 
 @app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):
-    """Apply rate limiting to /chat endpoint only."""
-    if request.url.path == "/api/v1/chat":
-        client_ip = request.client.host if request.client else "unknown"
-        allowed, retry_after = rate_limiter.is_allowed(client_ip)
+async def request_context_middleware(request: Request, call_next):
+    """Attach a request id and apply rate limiting to the chat endpoint."""
+    request.state.request_id = uuid.uuid4().hex[:12]
+
+    if request.url.path in ("/api/v1/chat", "/api/v1/chat/stream"):
+        allowed, retry_after = rate_limiter.is_allowed(_client_ip(request))
         if not allowed:
             return JSONResponse(
                 status_code=429,
                 content={
                     "error": "rate_limit_exceeded",
                     "detail": f"Too many requests. Try again in {retry_after} seconds.",
+                    "request_id": request.state.request_id,
                 },
                 headers={"Retry-After": str(retry_after)},
             )
 
     response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
     return response
 
 
@@ -196,6 +230,24 @@ async def health() -> dict:
     return {"status": "ok", "checks": checks}
 
 
+@app.get("/health")
+async def health_alias() -> dict:
+    """Root-level alias used by uptime pingers and the cold-start banner."""
+    return await health()
+
+
+@app.get("/version")
+async def version() -> dict:
+    """Build info — no secrets, safe to expose."""
+    return {
+        "version": app.version,
+        "commit": os.environ.get("RENDER_GIT_COMMIT")
+        or os.environ.get("GIT_COMMIT")
+        or "unknown",
+        "environment": settings.environment,
+    }
+
+
 # ---------- Cache stats endpoint ----------
 
 @app.get("/api/v1/cache/stats")
@@ -217,11 +269,12 @@ async def chat(request: ChatRequest) -> ChatResponse:
 
     # Generate session_id if not provided
     session_id = request.session_id or str(uuid.uuid4())
+    ui_language = (request.language or "auto").strip().lower()
 
     # Greeting fast-path: pure greetings answered instantly, no retrieval / LLM.
     from scripts.greeting import detect_language, is_greeting, get_greeting_reply
 
-    lang = detect_language(request.question, request.language or "auto")
+    lang = detect_language(request.question, ui_language)
     if is_greeting(request.question, lang):
         latency_ms = int((time.time() - start_time) * 1000)
         return ChatResponse(
@@ -232,11 +285,33 @@ async def chat(request: ChatRequest) -> ChatResponse:
             guardrail_passed=True,
             cached=False,
             latency_ms=latency_ms,
+            language=lang,
+            confidence=1.0,
+        )
+
+    # Smalltalk fast-path: thanks / bye / identity / help — no retrieval, no LLM.
+    from scripts.rag import resolve_reply_language
+    from scripts.smalltalk import detect_smalltalk, get_smalltalk_reply
+
+    reply_language = resolve_reply_language(request.question, ui_language)
+    smalltalk_kind = detect_smalltalk(request.question)
+    if smalltalk_kind:
+        latency_ms = int((time.time() - start_time) * 1000)
+        return ChatResponse(
+            answer=get_smalltalk_reply(smalltalk_kind, reply_language),
+            sources=[],
+            category="smalltalk",
+            llm_provider="smalltalk",
+            guardrail_passed=True,
+            cached=False,
+            latency_ms=latency_ms,
+            language=reply_language,
+            confidence=1.0,
         )
 
     # Step 1: Check cache first (skip LLM for repeated questions)
     from scripts.cache import cache_get, cache_set
-    cached = cache_get(request.question)
+    cached = cache_get(request.question, ui_language)
     if cached is not None:
         latency_ms = int((time.time() - start_time) * 1000)
         return ChatResponse(
@@ -246,6 +321,9 @@ async def chat(request: ChatRequest) -> ChatResponse:
                     id=str(s.get("id", "")),
                     content=s.get("content", ""),
                     category=s.get("category", ""),
+                    title=s.get("title", ""),
+                    link=s.get("link"),
+                    last_updated=s.get("last_updated"),
                 )
                 for s in cached.get("sources", [])
             ],
@@ -254,29 +332,40 @@ async def chat(request: ChatRequest) -> ChatResponse:
             guardrail_passed=cached.get("guardrail_passed", False),
             cached=True,
             latency_ms=latency_ms,
+            language=cached.get("language", reply_language),
+            confidence=cached.get("confidence", 0.0),
+            follow_ups=cached.get("follow_ups", []),
+            chat_log_id=cached.get("chat_log_id"),
         )
 
     # Step 2: Run RAG pipeline
     from scripts.rag import rag_answer
-    result = rag_answer(request.question)
+    result = rag_answer(request.question, ui_language=ui_language)
     latency_ms = int((time.time() - start_time) * 1000)
 
-    # Step 3: Cache the result (only if guardrail passed)
-    if result.get("guardrail_passed"):
-        cache_set(request.question, result)
-
-    # Step 4: Log to Supabase (fire-and-forget, never block response)
+    # Step 3: Log to Supabase (best effort, never blocks the answer)
+    chat_log_id: str | None = None
     try:
         from scripts.chat_logger import log_chat
-        log_chat(
+        chat_log_id = log_chat(
             session_id=session_id,
             question=request.question,
             answer=result.get("answer", ""),
             latency_ms=latency_ms,
             language=result.get("language", "en"),
+            confidence=result.get("confidence"),
         )
     except Exception:
-        pass  # Logging should never crash the app
+        chat_log_id = None  # Logging should never crash the app
+
+    # The log id must reach the client as a string (feedback uses it verbatim).
+    if chat_log_id is not None and not isinstance(chat_log_id, str):
+        chat_log_id = str(chat_log_id)
+
+    # Step 4: Cache the result (only if guardrail passed). The log id is not
+    # cached: each request links feedback to its own row.
+    if result.get("guardrail_passed"):
+        cache_set(request.question, result, ui_language)
 
     # Step 5: Convert source chunks to SourceChunk models
     sources = [
@@ -284,6 +373,9 @@ async def chat(request: ChatRequest) -> ChatResponse:
             id=str(s.get("id", "")),
             content=s.get("content", ""),
             category=s.get("category", ""),
+            title=s.get("title", ""),
+            link=s.get("link"),
+            last_updated=s.get("last_updated"),
         )
         for s in result.get("sources", [])
     ]
@@ -296,4 +388,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
         guardrail_passed=result.get("guardrail_passed", False),
         cached=False,
         latency_ms=latency_ms,
+        language=result.get("language", reply_language),
+        confidence=result.get("confidence", 0.0),
+        follow_ups=result.get("follow_ups", []),
+        chat_log_id=chat_log_id,
     )
