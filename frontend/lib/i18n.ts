@@ -370,8 +370,8 @@ export const quickQuestions: Record<Lang, string[]> = {
 export const starterQuestions: string[] = [
   "What is the admission process?",
   "Where can I see the fee structure?",
-  "SY ke fees kitni hai?",
-  "Class ka timetable kahan milega?",
+  "Where can I find the class timetable?",
+  "Ask in English, हिंदी or मराठी",
 ];
 
 export function errorKey(code?: string | null): TKey {
