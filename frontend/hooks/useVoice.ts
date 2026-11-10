@@ -23,6 +23,13 @@ interface ListenOpts {
 }
 
 /* eslint-disable @typescript-eslint/no-explicitany */
+// If the server endpoint turns out not to exist, stop trying it for the rest of the session.
+let serverVoiceUnavailable = false;
+
+const MAX_RECORD_MS = 30_000;
+const NO_SPEECH_MS = 8_000; // give up if nobody speaks at all
+
+/* eslint-disable @typescript-eslint/no-explicitany */
 export function useVoice() {
   const [supported, setSupported] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
