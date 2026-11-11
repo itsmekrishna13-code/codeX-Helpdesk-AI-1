@@ -155,13 +155,53 @@ def _ensure_document(title: str, category: str) -> int:
     return int(document_id)
 
 
+def _embed_text(text: str) -> list[float]:
+    \"\"\"Compute a real 768-dim embedding (gemini-embedding-001, RETRIEVAL_DOCUMENT).
+
+    Returns [] on failure so callers can decide to skip the insert rather than
+    writing a zero placeholder.
+    \"\"\"
+    import os
+    import httpx
+    key = os.environ.get("GEMINI_API_KEY", "")
+    base = (os.environ.get("GEMINI_EMBED_URL")
+            or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+    model = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+    if not key or not text:
+        return []
+    try:
+        resp = httpx.post(
+            base + "/models/" + model + ":embedContent",
+            json={"model": "models/" + model,
+                  "content": {"parts": [{"text": text}]},
+                  "taskType": "RETRIEVAL_DOCUMENT",
+                  "outputDimensionality": 768},
+            headers={"x-goog-api-key": key},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            return []
+        raw = resp.json().get("embedding")
+        vals = raw.get("values") if isinstance(raw, dict) else raw
+        if isinstance(vals, list) and len(vals) == 768:
+            return vals
+    except Exception:
+        return []
+    return []
+
+
 def _insert_chunk(document_id: int, content: str, category: str) -> bool:
+    embedding = _embed_text(content)
+    if not embedding:
+        # Never write a zero placeholder over (or instead of) a real vector.
+        print("  skip chunk: embedding unavailable (no zero placeholder written)")
+        return False
     response = _post(
         "/rest/v1/chunks",
         {
             "document_id": document_id,
             "content": content,
-            "embedding": [0.0] * 768,
+            "embedding": embedding,
             "language": "en",
             "category": category,
         },

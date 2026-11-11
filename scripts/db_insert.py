@@ -98,23 +98,57 @@ def insert_document(title: str, category: str) -> int | None:
 
 
 def insert_chunk(document_id: int, content: str, category: str) -> bool:
-    """Insert one chunk with placeholder embedding."""
+    """Insert one chunk with a REAL embedding (never a zero placeholder)."""
+    embedding = _embed_text(content)
+    if not embedding:
+        print("  skip chunk: embedding unavailable (no zero placeholder written)")
+        return False
     body = {
         "document_id": document_id,
         "content": content,
-        "embedding": [0.0] * 768,
+        "embedding": embedding,
         "language": "en",
         "category": category,
     }
-    
+
     resp = httpx.post(
         SUPABASE_URL + "/rest/v1/chunks",
         headers=headers,
         json=body,
         timeout=15,
     )
-    
+
     return resp.status_code == 201
+
+
+def _embed_text(text: str) -> list[float]:
+    import os
+    import httpx
+    key = os.environ.get("GEMINI_API_KEY", "")
+    base = (os.environ.get("GEMINI_EMBED_URL")
+            or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+    model = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+    if not key or not text:
+        return []
+    try:
+        resp = httpx.post(
+            base + "/models/" + model + ":embedContent",
+            json={"model": "models/" + model,
+                  "content": {"parts": [{"text": text}]},
+                  "taskType": "RETRIEVAL_DOCUMENT",
+                  "outputDimensionality": 768},
+            headers={"x-goog-api-key": key},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            return []
+        raw = resp.json().get("embedding")
+        vals = raw.get("values") if isinstance(raw, dict) else raw
+        if isinstance(vals, list) and len(vals) == 768:
+            return vals
+    except Exception:
+        return []
+    return []
 
 
 def main():
