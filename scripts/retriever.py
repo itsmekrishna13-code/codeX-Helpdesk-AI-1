@@ -13,6 +13,7 @@ New in this version:
 
 import os
 import re
+import math
 import time
 import json
 from collections import OrderedDict
@@ -63,13 +64,58 @@ def _headers() -> dict:
 # ---------------------------------------------------------------------------
 # Embedding / Gemini configuration
 # ---------------------------------------------------------------------------
+# The stored chunks live in a `vector(768)` column (supabase/schema.sql:21), so the
+# query embedding must be 768-dimensional as well. gemini-embedding-001 supports
+# Matryoshka truncation through outputDimensionality, which lets us keep the
+# existing schema without re-sizing the table.
+EMBEDDING_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 EMBEDDING_DIM = 768
-GEMINI_EMBED_URL = (
-    os.environ.get("GEMINI_EMBED_URL", "")
-    .rstrip("/")
-    .replace("/v1beta", "")
-    .replace("/v1", "")
-)
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+DEFAULT_GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_EMBED_URL = (os.environ.get("GEMINI_EMBED_URL") or DEFAULT_GEMINI_BASE).rstrip("/")
+
+# Per-process diagnostics: the last embedding / match_chunks outcome, so a
+# verification script can say exactly which path ranked the answer and why.
+# Never contains secrets, only status strings.
+_EMBED_DIAG: dict[str, str] = {
+    "query_embedding": "not attempted",
+    "match_call": "not attempted",
+}
+
+
+def embedding_status() -> tuple[str, str]:
+    """Return (mode, reason) for the retrieval path that is actually active.
+
+    mode is "hybrid" or "lexical". reason always explains the choice so the log
+    line at startup and /health diagnostics cannot lie about the path in use.
+    """
+    if not GEMINI_API_KEY:
+        return "lexical", "GEMINI_API_KEY missing"
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        return "lexical", "Supabase credentials missing (match_chunks unreachable)"
+    return "hybrid", (
+        f"{EMBEDDING_MODEL}, {EMBEDDING_DIM}d, RETRIEVAL_QUERY via {GEMINI_EMBED_URL}"
+    )
+
+
+def embedding_diagnostics() -> dict[str, str]:
+    """Return the last observed state of the embedding path (no secrets)."""
+    return dict(_EMBED_DIAG)
+
+
+def _log_embedding_status() -> None:
+    """Log the active retrieval path exactly once, at import/startup time."""
+    import logging
+
+    mode, reason = embedding_status()
+    if mode == "hybrid":
+        logging.getLogger(__name__).info("retrieval: hybrid (lexical+embedding) - %s", reason)
+    else:
+        logging.getLogger(__name__).info("retrieval: lexical only - %s", reason)
+
+
+_log_embedding_status()
+
 
 # ---------------------------------------------------------------------------
 # Lexicon / alias map for Devanagari / Hinglish / Minglish expansion
@@ -106,11 +152,25 @@ ALIAS_MAP: dict[str, str] = {
     "शेवटची तारीख कधी": "last date kade",
     "अंतिम तिथि": "last date",
     "अंतिम तारीख": "last date",
+    "आखिरी तारीख": "last date",
+    "आखरी तारीख": "last date",
+    "आखिरी तिथि": "last date",
     "शेवटाची तारीख": "last date",
     "अंतिम तारीख कधी": "last date kab",
+    # Romanized Hinglish / Minglish spellings of "last date"
+    "shevtchi tarikh": "last date",
+    "shevatchi tarikh": "last date",
+    "shevtchi tareekh": "last date",
+    "shevtchi tarik": "last date",
+    "aakhri tarikh": "last date",
+    "aakhri tareekh": "last date",
+    "akhri tarikh": "last date",
+    "antim tarikh": "last date",
+    "antim tithi": "last date",
+    "last date kab": "last date kab",
+    "last date kade": "last date kade",
     "Last Date": "last date",
     "Last date": "last date",
-    "Last date kab": "last date kab",
     "Last date kaise": "last date kaise",
     "शेवटची तारीख कधी आहे": "last date kade ahe",
     "शेवटाची तारीख कधी": "last date kada",
@@ -154,6 +214,35 @@ ALIAS_MAP: dict[str, str] = {
     "वेळापत्रक": "timetable",
     "वेळापत्र": "timetable",
     "समय सारणी": "timetable",
+    # Campus facilities
+    "हॉस्टेल": "hostel",
+    "वसतिगृह": "hostel",
+    "वसतिगृहाची": "hostel",
+    "सुविधा": "facilities",
+    "ग्रंथालय": "library",
+    "ग्रंथालयाची": "library",
+    "शिष्यवृत्ती": "scholarship",
+    "शिष्यवृत्त्या": "scholarships",
+}
+
+# Generic domain synonyms appended to the query before scoring. This is ordinary
+# query expansion (same idea as the alias map), not a per-question special case:
+# a student who asks "fee + last date" must reach the admission-timeline chunk
+# even though that chunk never uses the words "last" or "deadline".
+_SYNONYM_EXPANSIONS = {
+    "deadline": "admission dates timeline schedule applications close",
+    "last date": "admission dates timeline schedule applications close",
+    "closing date": "admission dates timeline schedule applications close",
+    "apply by": "admission dates timeline schedule applications close",
+    "last day": "admission dates timeline schedule applications close",
+    "fee": "fees tuition payment",
+    "fees": "fee tuition payment",
+    "hostel": "hostel accommodation mess",
+    "library": "library books reading room",
+    "scholarship": "scholarship merit need government financial aid",
+    "scholarships": "scholarship merit need government financial aid",
+    "placement": "placement recruitment drive",
+    "timetable": "timetable schedule",
 }
 
 # ---------------------------------------------------------------------------
@@ -182,7 +271,7 @@ def _embed_cache_get(key: str) -> list[float] | None:
 # ---------------------------------------------------------------------------
 # Language-detection helpers for Devanagari
 # ---------------------------------------------------------------------------
-_MARATHI_MARKERS = ["आहे", "किती", "कधी", "कुठे", "वेळापत्रक", "आणि", "नाही", "मला", "माझ्या", "कसा", "कshi"]
+_MARATHI_MARKERS = ["आहे", "किती", "कधी", "कुठे", "वेळापत्रक", "आणि", "नाही", "मला", "माझ्या", "कसा"]
 _HINDI_MARKERS = ["है", "कितना", "कब", "और", "क्या", "नहीं", "का", "की", "के"]
 _HINGLISH_ROMAN_MARKERS = ["kya", "kitna", "kab", "kaise", "hai", "nahi", "chahiye", "milega", "ka"]
 _MINGLESE_MARKERS = ["ahe", "kiti", "kadhi", "ani", "kay", "mala", "sanga"]
@@ -272,6 +361,20 @@ def _expand_query_with_aliases(question: str) -> str:
             # Append the English equivalent (lowercase, already canonical)
             if ALIAS_MAP[w] not in expanded.split():
                 expanded += f" {ALIAS_MAP[w]}"
+
+    # Third pass: append generic domain synonyms (fee/deadline/hostel/library/...)
+    lowered = expanded.lower()
+    extra: list[str] = []
+    for phrase, synonyms in _SYNONYM_EXPANSIONS.items():
+        pattern = r"(?<![a-z])" + re.escape(phrase) + r"(?![a-z])"
+        if not re.search(pattern, lowered):
+            continue
+        for word in synonyms.split():
+            if word in lowered or word in extra:
+                continue
+            extra.append(word)
+    if extra:
+        expanded += " " + " ".join(extra)
     return expanded
 
 
@@ -307,7 +410,7 @@ def _strip_devanagari_suffix(word: str) -> str:
     return word
 
 
-def _tokens(text: str) -> set[str]:
+def _tokens(text: str, expand: bool = True) -> set[str]:
     """Lowercase word tokens, dropping stopwords and very short fragments.
 
     Periods are stripped first so abbreviations match their dotted forms
@@ -318,6 +421,11 @@ def _tokens(text: str) -> set[str]:
     canonical form when a mapping exists, and also includes the original
     Devanagari term as a token so the overlap score still works for
     mixed-script queries.
+
+    `expand` must stay True for the QUESTION and False for the CONTENT: query
+    expansion (alias phrases + domain synonyms) widens a short student question,
+    but applying it to a chunk would invent tokens the chunk never contained
+    (any chunk mentioning "fees" would gain "tuition payment", etc.).
     """
     if not text:
         return set()
@@ -325,8 +433,8 @@ def _tokens(text: str) -> set[str]:
     text = _normalize_devanagari(text)
 
     # Expand aliases first (e.g. "बीएससी" -> "b.sc", "डेटा सायन्स" -> "Data Science")
-    expanded = _expand_query_with_aliases(text)
-    text = expanded
+    if expand:
+        text = _expand_query_with_aliases(text)
 
     # Strip periods for abbreviation normalization
     text = text.replace(".", "")
@@ -375,7 +483,7 @@ def score_chunk(question: str, content: str) -> int:
     question_tokens = _tokens(question)
     if not question_tokens:
         return 0
-    content_tokens = _tokens(content)
+    content_tokens = _tokens(content, expand=False)
     score = len(question_tokens & content_tokens)
     lowered = (content or "").lower()
     for token in question_tokens:
@@ -384,33 +492,72 @@ def score_chunk(question: str, content: str) -> int:
     return score
 
 
+def _term_sequence(text: str) -> list[str]:
+    """Ordered Latin terms of `text`, punctuation and periods removed.
+
+    Used only for phrase matching: "B.Sc. Data Science" -> ["bsc", "data", "science"].
+    Devanagari is dropped here because phrase matching runs on the expanded
+    (canonical English) query text.
+    """
+    normalized = _normalize_devanagari(text or "").lower().replace(".", " ")
+    return re.findall(r"[a-z0-9]+", normalized)
+
+
+def _phrase_bonus(question: str, text: str) -> int:
+    """Reward chunks that contain an exact 2- or 3-word phrase from the query.
+
+    A student asking "BSc data science fee" should reach the B.Sc. Data Science
+    record before a generic fee table; bag-of-words scoring cannot tell
+    "B.Sc. Data Science" (a named programme) from "B.Sc." (a family of
+    programmes). This is a generic proximity signal, not a per-question rule.
+    """
+    terms = _term_sequence(question)
+    if not terms or not text:
+        return 0
+    haystack = " " + " ".join(_term_sequence(text)) + " "
+    bonus = 0
+    for size in (3, 2):
+        for start in range(len(terms) - size + 1):
+            phrase = " ".join(terms[start:start + size])
+            if len(phrase) < 7:
+                continue
+            if " " + phrase + " " in haystack:
+                bonus += size + 1
+    return min(bonus, 12)
+
+
 # ---------------------------------------------------------------------------
 # Embedding-based retrieval via Supabase match_chunks()
 # ---------------------------------------------------------------------------
 def _embed_gemini_query(question: str) -> list[float] | None:
-    """Convert a question text to a 768-dim Gemini embedding vector.
+    """Convert a question text to a 768-dim query embedding.
 
-    Returns None on any error or timeout (>2s).
+    Uses the same model + dimension as the stored chunk vectors
+    (gemini-embedding-001, outputDimensionality=768) with the query-side task
+    type RETRIEVAL_QUERY. Returns None on any error, non-200 or >2s timeout so
+    the caller can fall back to lexical ranking without crashing.
     """
-    if not GEMINI_EMBED_URL:
+    if not GEMINI_API_KEY:
+        _EMBED_DIAG["query_embedding"] = "skipped: GEMINI_API_KEY missing"
         return None
 
     # Check cache first
     cached = _embed_cache_get(question)
     if cached is not None:
+        _EMBED_DIAG["query_embedding"] = f"cache hit ({len(cached)}d)"
         return cached
 
-    url = f"{GEMINI_EMBED_URL}/models/text-embedding-001:embedContent"
+    url = f"{GEMINI_EMBED_URL}/models/{EMBEDDING_MODEL}:embedContent"
     payload = {
-        "model": "models/text-embedding-001",
+        "model": f"models/{EMBEDDING_MODEL}",
         "content": {"parts": [{"text": question}]},
-        # Query-side task type: matches the RETRIEVAL_DOCUMENT vectors stored in Supabase.
+        # Query-side task type: matches the RETRIEVAL_DOCUMENT vectors in Supabase.
         "taskType": "RETRIEVAL_QUERY",
         "outputDimensionality": EMBEDDING_DIM,
     }
     headers = {
         "Content-Type": "application/json",
-        "x-goog-api-key": os.environ.get("GEMINI_API_KEY", ""),
+        "x-goog-api-key": GEMINI_API_KEY,
     }
 
     start = time.time()
@@ -418,6 +565,7 @@ def _embed_gemini_query(question: str) -> list[float] | None:
         resp = httpx.post(url, json=payload, headers=headers, timeout=2.0)
         elapsed = time.time() - start
         if resp.status_code != 200:
+            _EMBED_DIAG["query_embedding"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
             return None
         data = resp.json()
         # Gemini embedContent: {"embedding": {"values": [...]}}
@@ -425,27 +573,40 @@ def _embed_gemini_query(question: str) -> list[float] | None:
         raw = data.get("embedding")
         embedding = raw.get("values") if isinstance(raw, dict) else raw
         if not isinstance(embedding, list) or len(embedding) != EMBEDDING_DIM:
+            _EMBED_DIAG["query_embedding"] = "unexpected payload shape/dimension"
             return None
+        _EMBED_DIAG["query_embedding"] = (
+            f"ok {EMBEDDING_MODEL} {len(embedding)}d in {elapsed * 1000:.0f}ms (RETRIEVAL_QUERY)"
+        )
         # Cache the result (with simple key = question text)
         _embed_cache_add(question, embedding)
         return embedding
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 - never crash retrieval
+        _EMBED_DIAG["query_embedding"] = f"error: {exc!r}"
         return None
 
 
 def _match_chunks_embedding(question_embedding: list[float],
                             match_count: int = 5,
                             filter_category: str | None = None) -> list[dict]:
-    """Call Supabase match_chunks() function with a query embedding.
+    """Call the Supabase `match_chunks()` SQL function with a query embedding.
 
-    Returns list of chunk dicts ordered by cosine similarity.
+    PostgREST exposes SQL functions under /rest/v1/rpc/<name> (the earlier
+    /rest/v1/match_chunks URL returned PGRST205: no such table). Rows whose
+    cosine similarity is null/not-finite/<= 0 are dropped: rows still holding
+    the [0.0]*768 ingest placeholder have an undefined cosine similarity, so
+    they carry no ranking signal and must not pollute the RRF merge.
+
+    Returns list of chunk dicts ordered by cosine similarity (possibly empty).
     """
+    _EMBED_DIAG["match_call"] = "not attempted"
     if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        _EMBED_DIAG["match_call"] = "skipped: Supabase credentials missing"
         return []
 
     try:
         resp = httpx.post(
-            SUPABASE_URL + "/rest/v1/match_chunks",
+            SUPABASE_URL + "/rest/v1/rpc/match_chunks",
             headers={
                 "apikey": SUPABASE_SERVICE_KEY,
                 "Authorization": "Bearer " + SUPABASE_SERVICE_KEY,
@@ -460,23 +621,38 @@ def _match_chunks_embedding(question_embedding: list[float],
             timeout=10,
         )
         if resp.status_code != 200:
+            _EMBED_DIAG["match_call"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
             return []
         result = resp.json()
         if not isinstance(result, list):
+            _EMBED_DIAG["match_call"] = "non-list payload"
             return []
         # Result rows: {id, document_id, content, language, page, category, similarity}
         chunks = []
+        dropped = 0
         for row in result:
-            if isinstance(row, dict) and row.get("content"):
-                chunks.append({
-                    "id": row.get("id"),
-                    "content": row.get("content"),
-                    "category": row.get("category"),
-                    "document_id": row.get("document_id"),
-                    "similarity": float(row.get("similarity", 0.0)),
-                })
+            if not isinstance(row, dict) or not row.get("content"):
+                continue
+            try:
+                similarity = float(row.get("similarity") or 0.0)
+            except (TypeError, ValueError):
+                similarity = 0.0
+            if not math.isfinite(similarity) or similarity <= 0.0:
+                dropped += 1
+                continue
+            chunks.append({
+                "id": row.get("id"),
+                "content": row.get("content"),
+                "category": row.get("category"),
+                "document_id": row.get("document_id"),
+                "similarity": similarity,
+            })
+        _EMBED_DIAG["match_call"] = (
+            f"{len(result)} rows, {len(chunks)} usable, {dropped} dropped (no cosine signal)"
+        )
         return chunks
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 - never crash retrieval
+        _EMBED_DIAG["match_call"] = f"error: {exc!r}"
         return []
 
 
@@ -529,6 +705,29 @@ def _rrf_merge(lexical_ranked: list[dict],
 # ---------------------------------------------------------------------------
 # Candidate fetching (unchanged but now supports category filter for both paths)
 # ---------------------------------------------------------------------------
+def _merge_curated_kb(chunks: list[dict]) -> list[dict]:
+    """Merge the curated kb.json rows into a Supabase candidate list.
+
+    Curated rows win on id collision (intact Devanagari, plus title/aliases used
+    by the scorer). Ordering: curated rows first so equal scores prefer them.
+    """
+    curated = _load_kb_fallback()
+    if not curated:
+        return chunks
+    by_id: dict[str, dict] = {}
+    for chunk in curated:
+        by_id[str(chunk.get("id"))] = chunk
+    merged = list(curated)
+    seen = set(by_id)
+    for chunk in chunks:
+        cid = str(chunk.get("id"))
+        if cid in seen:
+            continue
+        seen.add(cid)
+        merged.append(chunk)
+    return merged
+
+
 def _load_kb_fallback() -> list[dict]:
     """Load backend/data/kb.json and normalize rows to the chunk shape.
 
@@ -555,14 +754,44 @@ def _load_kb_fallback() -> list[dict]:
             "id": row.get("id"),
             "content": text,
             "category": row.get("category"),
-            "document_id": row.get("document_id"),
+            # Each KB record is its own document: kb.json has no document_id.
+            "document_id": "kb:" + str(row.get("id")),
             "title": row.get("title") or "",
+            # Titles and curated aliases are strong relevance signals for the KB
+            # rows ("Admission 2026 Dates"), so scoring uses them too.
+            "searchable": " ".join([
+                text,
+                row.get("title") or "",
+                " ".join(row.get("aliases") or []),
+            ]),
         })
     return chunks
 
 
+# The ingest script (scripts/ingest_kb.py) prefixes every curated KB row with a
+# deterministic marker: "[KB: <kb_id>] ...". Recovering the kb id keeps chunk ids
+# stable across Supabase and the local kb.json fallback (so citations and tests
+# refer to the same records), and lets the curated row win over the unpacked copy.
+_KB_MARKER_RE = re.compile(r"^\[KB:\s*([^\]]+)\]\s*")
+
+
+def _strip_kb_marker(content: str) -> tuple[str, str | None]:
+    """Return (content without the ingest marker, kb id if the marker was there)."""
+    match = _KB_MARKER_RE.match(content or "")
+    if not match:
+        return content, None
+    return (content or "")[match.end():], match.group(1).strip()
+
+
 def _fetch_candidates(query_category: str | None) -> list[dict]:
-    """Fetch candidate rows from Supabase.
+    """Fetch candidate rows from Supabase, merged with the curated kb.json KB.
+
+    Supabase holds the scraped page chunks *and* the ingested KB rows. The local
+    kb.json copy is merged in on top of it for two reasons:
+      * the curated rows carry `title` + `aliases`, which the scorer uses;
+      * rows ingested through the old cp1252 pipeline lost their Devanagari text,
+        while kb.json is intact.
+    Curated rows therefore win on id collisions.
 
     Falls back to the local kb.json on EVERY failure mode: missing credentials,
     HTTP error, timeout, exception, non-list payload, or an empty result set.
@@ -595,18 +824,24 @@ def _fetch_candidates(query_category: str | None) -> list[dict]:
                 if len(batch) < page_size:
                     break
                 offset += page_size
-            chunks = [
-                {
-                    "id": row.get("id"),
-                    "content": row.get("content") or "",
+            chunks = []
+            for row in rows:
+                if not isinstance(row, dict) or not row.get("content"):
+                    continue
+                content, kb_id = _strip_kb_marker(row.get("content") or "")
+                chunks.append({
+                    "id": kb_id or row.get("id"),
+                    "content": content,
                     "category": row.get("category"),
-                    "document_id": row.get("document_id"),
-                }
-                for row in rows
-                if isinstance(row, dict) and row.get("content")
-            ]
+                    # A KB row is one document; the numeric document_id of the
+                    # ingested copy must not merge it with the scraped page that
+                    # happens to share a document, or diversity picking could
+                    # drop one of two KB rows that the answer needs.
+                    "document_id": ("kb:" + kb_id) if kb_id else row.get("document_id"),
+                    "searchable": content,
+                })
             if chunks:
-                return chunks
+                return _merge_curated_kb(chunks)
         except Exception:
             pass
 
@@ -654,15 +889,21 @@ def _rank_score(question: str, content: str) -> int:
     return score
 
 
-def _effective_score(question: str, chunk: dict, category: str | None) -> int:
-    """Lexical score plus a boost when the chunk belongs to the detected category."""
-    score = _rank_score(question, chunk.get("content") or "")
-    if category and (chunk.get("category") or "").strip().lower() == str(category).strip().lower():
-        score += 2
-    return score
-
-
 CATEGORY_BOOST = 2
+
+
+def _effective_score(question: str, chunk: dict, category: str | None) -> int:
+    """Lexical score plus a boost when the chunk belongs to the detected category.
+
+    Scoring reads `searchable` (content + title + curated aliases) when the row
+    has it, so a KB entry whose title is "Admission 2026 Dates" is reachable even
+    when its body never repeats the words "last" or "deadline".
+    """
+    text = chunk.get("searchable") or chunk.get("content") or ""
+    score = _rank_score(question, text) + _phrase_bonus(question, text)
+    if category and (chunk.get("category") or "").strip().lower() == str(category).strip().lower():
+        score += CATEGORY_BOOST
+    return score
 
 
 # ---------------------------------------------------------------------------
@@ -802,14 +1043,16 @@ def retrieve(
 ) -> list[dict]:
     """Return the most relevant chunks for a question.
 
-    New hybrid approach:
-    1. Lexical ranking (existing, with Devanagari-aware token expansion).
-    2. Embedding-based ranking via Gemini + Supabase match_chunks().
-    3. RRF (Reciprocal Rank Fusion, k=60) to merge both lists.
-    4. If embedding fails or times out, fall back to lexical only.
+    Pipeline:
+    1. Lexical ranking over the whole corpus, with Devanagari-aware token
+       expansion and a boost for chunks in the detected category.
+    2. Embedding ranking via Gemini + Supabase match_chunks() when the key and
+       Supabase credentials exist (hybrid mode).
+    3. RRF (Reciprocal Rank Fusion, k=60) merges both lists.
+    4. Any embedding failure falls back to lexical-only, never raises.
 
-    Category filter is applied to both paths; if the requested category has no
-    rows, the search falls back to all categories.
+    The category is a ranking boost, not a hard filter: a "fees" question still
+    needs the admission-timeline chunk to answer "and when is the last date?".
     """
     # ------------------------------------------------------------------
     # 1. Detect language/script for possible alias expansion + embedding choice
@@ -821,12 +1064,9 @@ def retrieve(
     expanded_question = _expand_query_with_aliases(question)
 
     # ------------------------------------------------------------------
-    # 2. Lexical ranking (existing path, now on expanded question)
+    # 2. Lexical ranking over every category (category is a boost, not a filter)
     # ------------------------------------------------------------------
-    candidates = _fetch_candidates(query_category)
-    if not candidates and query_category:
-        candidates = _fetch_candidates(None)
-
+    candidates = _fetch_candidates(None)
     if not candidates:
         return []
 
@@ -851,8 +1091,9 @@ def retrieve(
     try:
         query_emb = _embed_gemini_query(expanded_question)
         if query_emb is not None:
-            # Fetch top 20 via embedding to give RRF enough candidates
-            embedded_chunks = _match_chunks_embedding(query_emb, match_count=20, filter_category=query_category)
+            # Whole-corpus search: the category boost is applied to lexical
+            # ranking only, so semantic recall is never narrowed by it.
+            embedded_chunks = _match_chunks_embedding(query_emb, match_count=20, filter_category=None)
     except Exception:
         # Embedding completely failed — we'll fall back to lexical only
         embedded_chunks = []
