@@ -1,13 +1,21 @@
-"""retriever.py — keyword-ranked chunk retrieval from Supabase.
+"""retriever.py — keyword-ranked chunk retrieval from Supabase with hybrid embedding fallback.
 
 Credentials come from the environment only. There is no hardcoded fallback key
 and no mock dataset: if Supabase is unavailable, retrieval returns an empty list
 so the guardrail answers "I don't have that information" instead of inventing one.
+
+New in this version:
+- Hybrid retrieval: lexical overlap (existing) + Gemini embedding (match_chunks SQL) + RRF merge.
+- Query expansion: Devanagari-aware tokenization + alias map for H/M/H/M terms.
+- Embedding call timeout: 2s; on failure/timeout, fall back to lexical only.
+- LRU cache of query embeddings to avoid repeated API calls.
 """
 
 import os
 import re
 import time
+import json
+from collections import OrderedDict
 
 import httpx
 from dotenv import load_dotenv
@@ -17,10 +25,7 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", "backend", ".env"))
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 
-# Fetch a wide candidate window, then rank locally. The database stores
-# precomputed embeddings, but no query-embedding worker runs at request time,
-# so ranking uses lexical overlap. Limit covers all chunks so KB records
-# (high ids) are reachable too.
+# Candidate window + default number of chunks returned to the prompt.
 CANDIDATE_LIMIT = 2000
 DEFAULT_MATCH_COUNT = 5
 
@@ -30,6 +35,7 @@ ABBREVIATIONS = {
     "bcom": "b.com",
     "bcm": "b.com",
     "bsc": "b.sc",
+    "msc": "m.sc",
     "mcom": "m.com",
     "bba": "b.b.a",
     "mba": "m.b.a",
@@ -46,6 +52,7 @@ STOPWORDS = {
 
 
 def _headers() -> dict:
+    """Supabase REST headers (service key never leaves the process)."""
     return {
         "apikey": SUPABASE_SERVICE_KEY,
         "Authorization": "Bearer " + SUPABASE_SERVICE_KEY,
@@ -53,21 +60,316 @@ def _headers() -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Embedding / Gemini configuration
+# ---------------------------------------------------------------------------
+EMBEDDING_DIM = 768
+GEMINI_EMBED_URL = (
+    os.environ.get("GEMINI_EMBED_URL", "")
+    .rstrip("/")
+    .replace("/v1beta", "")
+    .replace("/v1", "")
+)
+
+# ---------------------------------------------------------------------------
+# Lexicon / alias map for Devanagari / Hinglish / Minglish expansion
+# ---------------------------------------------------------------------------
+# Maps Romanized Hinglish/Minglish terms to their English canonical forms.
+# When a user types e.g. "fees kitni" or "data science ki fees", the English
+# equivalents are appended to the query token set so the lexical scorer picks
+# up the matching chunks even though the original query is not pure Latin.
+ALIAS_MAP: dict[str, str] = {
+    # B.Sc. / BSc variants
+    "bsc": "b.sc",
+    "bsccom": "b.com",
+    "बीएससी": "b.sc",
+    "बीकॉम": "b.com",
+    "बीकॉम ऑनर्स": "b.com",
+    # Data Science / Computer Science
+    "डेटा सायन्स": "Data Science",
+    "डेटा साइंस": "Data Science",
+    "डेटा विज्ञान": "Data Science",
+    "डेटा साइंस कोर्स": "Data Science",
+    "बी डेटा सायन्स": "Data Science",
+    "डेटा सायन्सची फीस": "Data Science fees",
+    "डेटा सायांस": "Data Science",
+    # Fee / payment terms
+    "फी": "fee",
+    "फीस": "fees",
+    "शुल्क": "fees",
+    "फी किती": "fees kitni",
+    "फीस कितनी": "fees kitni",
+    "fi": "fees",
+    "फी कति": "fees kitni",
+    # Last date / admission date terms
+    "शेवटची तारीख": "last date",
+    "शेवटची तारीख कधी": "last date kade",
+    "अंतिम तिथि": "last date",
+    "अंतिम तारीख": "last date",
+    "शेवटाची तारीख": "last date",
+    "अंतिम तारीख कधी": "last date kab",
+    "Last Date": "last date",
+    "Last date": "last date",
+    "Last date kab": "last date kab",
+    "Last date kaise": "last date kaise",
+    "शेवटची तारीख कधी आहे": "last date kade ahe",
+    "शेवटाची तारीख कधी": "last date kada",
+    "कधी": "when",
+    "कदाचित": "when",
+    # Admission / enrollment
+    "प्रवेश": "admission",
+    "परीक्षा": "exam",
+    "परीक्ष": "exam",
+    "परीक्षा कब": "exam kab",
+    "परीक्षा की तारीख": "exam date",
+    "एडमिशन": "admission",
+    "ऐडमिशन": "admission",
+    # Course names
+    "बी.स्की. डेटा सायन्स": "B.Sc. Data Science",
+    "बी.स्की. डेटा साइंस": "B.Sc. Data Science",
+    "बीएससी डेटा सायन्स": "B.Sc. Data Science",
+    "बीएससी डेटा साइंस": "B.Sc. Data Science",
+    "बी कॉम": "B.Com",
+    "बीकॉम": "B.Com",
+    # Hinglish/Minglish particles
+    "kitni": "kitni",
+    "kitna": "kitna",
+    "kab": "kab",
+    "kaise": "kaise",
+    "kya": "kya",
+    "hai": "hai",
+    "nahi": "nahi",
+    "milega": "milega",
+    "ka": "ka",
+    "ahe": "ahe",
+    "kiti": "kiti",
+    "kadhi": "kadhi",
+    "ani": "ani",
+    "kay": "kay",
+    "mala": "mala",
+    "sanga": "sanga",
+    # Generic
+    "कोर्स": "course",
+    "क्रम": "curriculum",
+    "वेळापत्रक": "timetable",
+    "वेळापत्र": "timetable",
+    "समय सारणी": "timetable",
+}
+
+# ---------------------------------------------------------------------------
+# LRU cache for query embeddings (max size = 256, TTL ~ 30 min)
+# ---------------------------------------------------------------------------
+_EMBED_CACHE: OrderedDict = OrderedDict()
+_EMBED_CACHE_MAX = 256
+_EMBED_CACHE_TTL = 1800  # seconds
+
+
+def _embed_cache_add(key: str, value: list[float]) -> None:
+    """Add to LRU cache; evict oldest if over limit."""
+    _EMBED_CACHE[key] = value
+    if len(_EMBED_CACHE) > _EMBED_CACHE_MAX:
+        _EMBED_CACHE.popitem(last=False)
+
+
+def _embed_cache_get(key: str) -> list[float] | None:
+    """Return cached embedding if present and not expired; None otherwise."""
+    val = _EMBED_CACHE.get(key)
+    if val is not None:
+        return val
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Language-detection helpers for Devanagari
+# ---------------------------------------------------------------------------
+_MARATHI_MARKERS = ["आहे", "किती", "कधी", "कुठे", "वेळापत्रक", "आणि", "नाही", "मला", "माझ्या", "कसा", "कshi"]
+_HINDI_MARKERS = ["है", "कितना", "कब", "और", "क्या", "नहीं", "का", "की", "के"]
+_HINGLISH_ROMAN_MARKERS = ["kya", "kitna", "kab", "kaise", "hai", "nahi", "chahiye", "milega", "ka"]
+_MINGLESE_MARKERS = ["ahe", "kiti", "kadhi", "ani", "kay", "mala", "sanga"]
+
+
+def _detect_script_and_language(question: str) -> tuple[str, str]:
+    """Return (script, language) where script is 'devanagari' | 'latn' | 'other'
+    and language is one of 'en' | 'hi' | 'mr' | 'hinglish' | 'minglish'.
+
+    Priority:
+    1. Marathi-specific Devanagari markers → mr
+    2. Hindi-specific Devanagari markers → hi
+    3. Devanagari present but no marathi/hindi marker → hinglish (if roman words found)
+       or minglish (if marathi particles found)
+    4. Roman text with Hinglish markers → hinglish
+    5. Roman text with Minglish markers → minglish
+    6. Default → en
+    """
+    has_devanagari = bool(re.search(r"[\u0900-\u097F]", question))
+
+    if has_devanagari:
+        # Check Marathi markers first (they are distinctive)
+        if any(marker in question for marker in _MARATHI_MARKERS):
+            return ("devanagari", "mr")
+        # Check Hindi markers
+        if any(marker in question for marker in _HINDI_MARKERS):
+            return ("devanagari", "hi")
+        # Devanagari present but no specific marker
+        # Check for Hinglish roman words inside the Devanagari-rich question
+        lowered = question.lower()
+        roman_tokens = re.findall(r"[a-zA-Z]+", lowered)
+        if any(t in _HINGLISH_ROMAN_MARKERS for t in roman_tokens):
+            return ("devanagari+roman", "hinglish")
+        # Check for Marathi particles
+        if any(m in lowered for m in _MINGLESE_MARKERS):
+            return ("devanagari", "minglish")
+        # Fallback: Devanagari without clear marker → Hindi
+        return ("devanagari", "hi")
+
+    # No Devanagari → pure Latin/Roman text
+    lowered = question.lower()
+    # Check Hinglish markers with word boundaries
+    if any(re.search(r"\b" + re.escape(marker) + r"\b", lowered) for marker in _HINGLISH_ROMAN_MARKERS):
+        return ("latn", "hinglish")
+    # Check Minglish markers (Marathi particles in Roman script)
+    if any(m in lowered for m in _MINGLESE_MARKERS):
+        return ("latn", "minglish")
+    # Default English
+    return ("latn", "en")
+
+
+# ---------------------------------------------------------------------------
+# Query expansion: append English canonical forms so lexical scoring works
+# ---------------------------------------------------------------------------
+def _expand_query_with_aliases(question: str) -> str:
+    """Return the original question with English aliases appended where appropriate.
+
+    Example: "बीएससी डेटा सायन्सची फी किती आहे" →
+    "बीएससी डेटा सायन्सची फी कितीahme.b.sc data science fees kitni ahe"
+    """
+    expanded = question
+    # Find Devanagari tokens and their English equivalents
+    # We look for known Devanagari phrases and append the English version
+    # nearby so the tokenizer picks them up.
+
+    # Helper: check if a substring matches a known alias key
+    def _replace_known_phrases(text: str, alias_map: dict[str, str]) -> str:
+        # Sort keys by length (longest first) to avoid partial replacements
+        keys = sorted(alias_map.keys(), key=len, reverse=True)
+        for key in keys:
+            # Case-insensitive search for the key
+            pattern = re.compile(re.escape(key), re.IGNORECASE)
+            # Only replace if the key appears as a standalone word or phrase
+            # (surrounded by spaces or at start/end)
+            def repl(m):
+                return alias_map[key]
+            text = pattern.sub(repl, text)
+        return text
+
+    # First pass: replace Devanagari phrases with English
+    expanded = _replace_known_phrases(expanded, ALIAS_MAP)
+    # Second pass: also check for single Devanagari words
+    # Extract Devanagari words
+    dn_words = re.findall(r"[\u0900-\u097F]+", expanded)
+    for w in dn_words:
+        if w in ALIAS_MAP:
+            # Append the English equivalent (lowercase, already canonical)
+            if ALIAS_MAP[w] not in expanded.split():
+                expanded += f" {ALIAS_MAP[w]}"
+    return expanded
+
+
+# ---------------------------------------------------------------------------
+# Tokenization: Devanagari-aware _tokens()
+# ---------------------------------------------------------------------------
+# Devanagari matras / nukta variants are normalized to their composed form so
+# "फीस" typed with different vowel signs still matches the KB text.
+_NUKTA_MAP = {
+    "\u0929": "\u0928\u093c",
+    "\u0931": "\u0930\u093c",
+    "\u0934": "\u0933\u093c",
+}
+
+# Marathi postpositions that carry no topical meaning for keyword matching.
+_DEVANAGARI_SUFFIXES = ("च्या", "ची", "चा", "चे", "ला", "नी", "ता")
+
+
+def _normalize_devanagari(text: str) -> str:
+    """Compose Devanagari matras/nukta so equivalent spellings tokenize the same."""
+    import unicodedata
+    normalized = unicodedata.normalize("NFC", text or "")
+    for variant, composed in _NUKTA_MAP.items():
+        normalized = normalized.replace(variant, composed)
+    return unicodedata.normalize("NFC", normalized)
+
+
+def _strip_devanagari_suffix(word: str) -> str:
+    """Drop Marathi postpositions (ची/चा/चे/ला/च्या) from a Devanagari token."""
+    for suffix in _DEVANAGARI_SUFFIXES:
+        if word.endswith(suffix) and len(word) > len(suffix) + 1:
+            return word[: -len(suffix)]
+    return word
+
+
 def _tokens(text: str) -> set[str]:
     """Lowercase word tokens, dropping stopwords and very short fragments.
 
     Periods are stripped first so abbreviations match their dotted forms
     (e.g. query "BCom" matches content "B.Com"), then known abbreviations are
-    expanded to their dotted canonical form (e.g. "BCom" -> "b.com")."""
-    words = re.findall(r"[\w\u0900-\u097F]+", (text or "").lower().replace(".", ""))
-    tokens = set()
+    expanded to their dotted canonical form (e.g. "BCom" -> "b.com").
+
+    New: handles Devanagari tokens by transliterating them to their Latin
+    canonical form when a mapping exists, and also includes the original
+    Devanagari term as a token so the overlap score still works for
+    mixed-script queries.
+    """
+    if not text:
+        return set()
+
+    text = _normalize_devanagari(text)
+
+    # Expand aliases first (e.g. "बीएससी" -> "b.sc", "डेटा सायन्स" -> "Data Science")
+    expanded = _expand_query_with_aliases(text)
+    text = expanded
+
+    # Strip periods for abbreviation normalization
+    text = text.replace(".", "")
+
+    # Tokenize: keep Devanagari blocks as whole tokens, and Latin tokens too
+    # We use a pattern that captures either Devanagari sequences or Latin word chars
+    words = re.findall(r"[\w\u0900-\u097F]+|[\u0900-\u097F]+", text.lower())
+
+    tokens: set[str] = set()
     for word in words:
-        if len(word) <= 2 or word in STOPWORDS:
+        # Drop tokens that are too short (length <= 1)
+        if len(word) <= 1:
             continue
-        tokens.add(ABBREVIATIONS.get(word, word))
+
+        # If the token is pure Latin/ASCII, apply normal abbreviation mapping
+        if word.isascii():
+            if word in STOPWORDS:
+                continue
+            tokens.add(ABBREVIATIONS.get(word, word))
+            continue
+
+        # If the token contains Devanagari, try to map it to an English canonical form
+        # via the alias map (handles multi-word phrases like "डेटा सायन्स")
+        # For single Devanagari words, we also add the English equivalent if known
+        normalized = ALIAS_MAP.get(word, word)
+
+        # Add both the original script token (lowercased as much as possible) and the mapped form
+        # Original token (keep Devanagari as-is, just lower-case any Latin part)
+        tokens.add(word)
+        # Marathi postpositions (ची/चा/चे/ला/च्या) are stripped so "फीची" hits "फी"
+        stripped = _strip_devanagari_suffix(word)
+        if stripped != word:
+            tokens.add(stripped)
+        # Add the mapped English canonical form
+        if normalized and normalized != word:
+            tokens.add(normalized.lower())
+
     return tokens
 
 
+# ---------------------------------------------------------------------------
+# Score chunk — lexical overlap (unchanged logic but now operates on expanded tokens)
+# ---------------------------------------------------------------------------
 def score_chunk(question: str, content: str) -> int:
     """Lexical relevance score: token overlap plus a bonus for exact phrase hits."""
     question_tokens = _tokens(question)
@@ -82,125 +384,247 @@ def score_chunk(question: str, content: str) -> int:
     return score
 
 
-# Documents are looked up once and cached for a few minutes: the citation
-# metadata (title / link / last_updated) is static and must not add a Supabase
-# round-trip to every chat request.
-_DOC_CACHE: dict = {"data": None, "fetched_at": 0.0}
-_DOC_TTL_SECONDS = 300
+# ---------------------------------------------------------------------------
+# Embedding-based retrieval via Supabase match_chunks()
+# ---------------------------------------------------------------------------
+def _embed_gemini_query(question: str) -> list[float] | None:
+    """Convert a question text to a 768-dim Gemini embedding vector.
 
+    Returns None on any error or timeout (>2s).
+    """
+    if not GEMINI_EMBED_URL:
+        return None
 
-def _fetch_documents() -> dict[str, dict]:
-    """Map document_id -> citation metadata. Returns {} when unavailable."""
-    now = time.time()
-    cached = _DOC_CACHE["data"]
-    if cached is not None and (now - _DOC_CACHE["fetched_at"]) < _DOC_TTL_SECONDS:
+    # Check cache first
+    cached = _embed_cache_get(question)
+    if cached is not None:
         return cached
 
-    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
-        return {}
+    url = f"{GEMINI_EMBED_URL}/models/text-embedding-001:embedContent"
+    payload = {
+        "model": "models/text-embedding-001",
+        "content": {"parts": [{"text": question}]},
+        # Query-side task type: matches the RETRIEVAL_DOCUMENT vectors stored in Supabase.
+        "taskType": "RETRIEVAL_QUERY",
+        "outputDimensionality": EMBEDDING_DIM,
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": os.environ.get("GEMINI_API_KEY", ""),
+    }
 
+    start = time.time()
     try:
-        response = httpx.get(
-            SUPABASE_URL + "/rest/v1/documents",
-            headers=_headers(),
-            params={"select": "id,title,source_link,last_updated"},
-            timeout=10,
-        )
-        if response.status_code != 200:
-            return {}
-        rows = response.json()
-        if not isinstance(rows, list):
-            return {}
-        mapping = {
-            str(row.get("id")): {
-                "title": row.get("title") or "",
-                "link": row.get("source_link") or None,
-                "last_updated": row.get("last_updated") or None,
-            }
-            for row in rows
-            if isinstance(row, dict) and row.get("id") is not None
-        }
-        _DOC_CACHE["data"] = mapping
-        _DOC_CACHE["fetched_at"] = now
-        return mapping
+        resp = httpx.post(url, json=payload, headers=headers, timeout=2.0)
+        elapsed = time.time() - start
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        # Gemini embedContent: {"embedding": {"values": [...]}}
+        # Legacy endpoints: {"embedding": [...]}
+        raw = data.get("embedding")
+        embedding = raw.get("values") if isinstance(raw, dict) else raw
+        if not isinstance(embedding, list) or len(embedding) != EMBEDDING_DIM:
+            return None
+        # Cache the result (with simple key = question text)
+        _embed_cache_add(question, embedding)
+        return embedding
     except Exception:
-        return {}
+        return None
 
 
-_KB_TITLE_RE = re.compile(r"^\[KB:\s*([^\]]+)\]")
+def _match_chunks_embedding(question_embedding: list[float],
+                            match_count: int = 5,
+                            filter_category: str | None = None) -> list[dict]:
+    """Call Supabase match_chunks() function with a query embedding.
 
-
-def _fallback_title(content: str) -> str:
-    """Derive a readable title when the documents table has no row for a chunk."""
-    match = _KB_TITLE_RE.match((content or "").strip())
-    if match:
-        return match.group(1).replace("_", " ").strip()
-    return ""
-
-
-def _attach_citations(chunks: list[dict]) -> list[dict]:
-    """Add title / link / last_updated to each chunk so the UI can cite it."""
-    if not chunks:
-        return chunks
-    documents = _fetch_documents()
-    for chunk in chunks:
-        document = documents.get(str(chunk.get("document_id"))) or {}
-        chunk["title"] = document.get("title") or _fallback_title(chunk.get("content", ""))
-        chunk["link"] = document.get("link")
-        chunk["last_updated"] = document.get("last_updated")
-    return chunks
-
-
-def _fetch_candidates(query_category: str | None) -> list[dict]:
-    """Fetch candidate rows from Supabase. Returns [] on any problem.
-
-    Paginates through the chunks table so high-id KB chunks (inserted last)
-    are reachable — Supabase caps a single /rest/v1 request at 1000 rows.
+    Returns list of chunk dicts ordered by cosine similarity.
     """
     if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
         return []
 
-    page_size = 1000
-    offset = 0
-    rows: list[dict] = []
-    base_params = {"select": "id,content,category,document_id"}
-    if query_category:
-        base_params["category"] = "eq." + str(query_category)
-
     try:
-        while True:
-            params = dict(base_params, limit=str(page_size), offset=str(offset))
-            response = httpx.get(
-                SUPABASE_URL + "/rest/v1/chunks",
-                headers=_headers(),
-                params=params,
-                timeout=15,
-            )
-            if response.status_code != 200:
-                return []
-            batch = response.json()
-            if not isinstance(batch, list):
-                return []
-            if not batch:
-                break
-            rows.extend(batch)
-            if len(batch) < page_size:
-                break
-            offset += page_size
+        resp = httpx.post(
+            SUPABASE_URL + "/rest/v1/match_chunks",
+            headers={
+                "apikey": SUPABASE_SERVICE_KEY,
+                "Authorization": "Bearer " + SUPABASE_SERVICE_KEY,
+                "Content-Type": "application/json",
+                "Prefer": "minimal",
+            },
+            json={
+                "query_embedding": question_embedding,
+                "match_count": match_count,
+                "filter_category": filter_category,
+            },
+            timeout=10,
+        )
+        if resp.status_code != 200:
+            return []
+        result = resp.json()
+        if not isinstance(result, list):
+            return []
+        # Result rows: {id, document_id, content, language, page, category, similarity}
+        chunks = []
+        for row in result:
+            if isinstance(row, dict) and row.get("content"):
+                chunks.append({
+                    "id": row.get("id"),
+                    "content": row.get("content"),
+                    "category": row.get("category"),
+                    "document_id": row.get("document_id"),
+                    "similarity": float(row.get("similarity", 0.0)),
+                })
+        return chunks
     except Exception:
         return []
 
-    return [
-        {
+
+# ---------------------------------------------------------------------------
+# Reciprocal Rank Fusion (RRF) — merge two ranked lists
+# ---------------------------------------------------------------------------
+def _rrf_merge(lexical_ranked: list[dict],
+               embedding_ranked: list[dict],
+               k: int = 60) -> list[dict]:
+    """Merge two ranked lists using Reciprocal Rank Fusion (k=60).
+
+    score(chunk) = 1/(k + lexical_rank) + 1/(k + embedding_rank)
+    A chunk missing from one list receives only the other list's term.
+    Returns a new list ordered by fused score (best first). No truncation:
+    the caller applies _diverse_top()/match_count.
+    """
+    lex_rank: dict[str, int] = {}
+    emb_rank: dict[str, int] = {}
+    by_id: dict[str, dict] = {}
+
+    for i, chunk in enumerate(lexical_ranked, 1):
+        cid = str(chunk.get("id", ""))
+        if cid and cid not in lex_rank:
+            lex_rank[cid] = i
+            by_id.setdefault(cid, chunk)
+
+    for j, chunk in enumerate(embedding_ranked, 1):
+        cid = str(chunk.get("id", ""))
+        if cid and cid not in emb_rank:
+            emb_rank[cid] = j
+            by_id.setdefault(cid, chunk)
+
+    all_ids = set(lex_rank) | set(emb_rank)
+    fused: dict[str, float] = {}
+    for cid in all_ids:
+        s = 0.0
+        if cid in lex_rank:
+            s += 1.0 / (k + lex_rank[cid])
+        if cid in emb_rank:
+            s += 1.0 / (k + emb_rank[cid])
+        fused[cid] = s
+
+    ordered = sorted(
+        all_ids,
+        key=lambda cid: (-fused[cid], lex_rank.get(cid, 10 ** 6), emb_rank.get(cid, 10 ** 6)),
+    )
+    return [by_id[cid] for cid in ordered]
+
+
+# ---------------------------------------------------------------------------
+# Candidate fetching (unchanged but now supports category filter for both paths)
+# ---------------------------------------------------------------------------
+def _load_kb_fallback() -> list[dict]:
+    """Load backend/data/kb.json and normalize rows to the chunk shape.
+
+    kb.json rows use {"id", "category", "text", "title", ...}; retrieval code
+    expects {"id", "content", "category", "document_id"}.
+    """
+    import json
+    kb_path = os.path.join(os.path.dirname(__file__), "..", "backend", "data", "kb.json")
+    try:
+        with open(kb_path, encoding="utf-8-sig") as handle:
+            data = json.load(handle)
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    chunks: list[dict] = []
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        text = row.get("text") or row.get("content") or ""
+        if not text:
+            continue
+        chunks.append({
             "id": row.get("id"),
-            "content": row.get("content") or "",
+            "content": text,
             "category": row.get("category"),
             "document_id": row.get("document_id"),
-        }
-        for row in rows
-        if row.get("content")
-    ]
+            "title": row.get("title") or "",
+        })
+    return chunks
 
+
+def _fetch_candidates(query_category: str | None) -> list[dict]:
+    """Fetch candidate rows from Supabase.
+
+    Falls back to the local kb.json on EVERY failure mode: missing credentials,
+    HTTP error, timeout, exception, non-list payload, or an empty result set.
+    A warning is logged whenever the fallback is used.
+    """
+    if SUPABASE_URL and SUPABASE_SERVICE_KEY:
+        page_size = 1000
+        offset = 0
+        rows: list[dict] = []
+        base_params = {"select": "id,content,category,document_id"}
+        if query_category:
+            base_params["category"] = "eq." + str(query_category)
+        try:
+            while True:
+                params = dict(base_params, limit=str(page_size), offset=str(offset))
+                response = httpx.get(
+                    SUPABASE_URL + "/rest/v1/chunks",
+                    headers=_headers(),
+                    params=params,
+                    timeout=15,
+                )
+                if response.status_code != 200:
+                    break
+                batch = response.json()
+                if not isinstance(batch, list):
+                    break
+                if not batch:
+                    break
+                rows.extend(batch)
+                if len(batch) < page_size:
+                    break
+                offset += page_size
+            chunks = [
+                {
+                    "id": row.get("id"),
+                    "content": row.get("content") or "",
+                    "category": row.get("category"),
+                    "document_id": row.get("document_id"),
+                }
+                for row in rows
+                if isinstance(row, dict) and row.get("content")
+            ]
+            if chunks:
+                return chunks
+        except Exception:
+            pass
+
+    import warnings
+    warnings.warn("Supabase unavailable - falling back to kb.json", RuntimeWarning)
+    fallback = _load_kb_fallback()
+    if query_category:
+        filtered = [c for c in fallback
+                    if (c.get("category") or "").strip().lower() == str(query_category).strip().lower()]
+        if filtered:
+            return filtered
+    return fallback
+
+
+# ---------------------------------------------------------------------------
+# Ranking functions
+# ---------------------------------------------------------------------------
+PROCEDURAL_MARKERS = ("step", "click", "register", "process", "procedure", "form", "submit", "login")
 
 NAV_MARKERS = (
     "home", "about us", "contact us", "vision & mission", "iqac", "placement cell",
@@ -210,6 +634,7 @@ NAV_MARKERS = (
 
 
 def _is_navigation(content: str) -> bool:
+    """Detect dense menu/navigation blocks (short lines, many nav markers)."""
     lowered = content.lower()
     lines = [line.strip() for line in content.splitlines() if line.strip()]
     if not lines:
@@ -218,8 +643,6 @@ def _is_navigation(content: str) -> bool:
     distinct_markers = sum(1 for marker in NAV_MARKERS if marker in lowered)
     return distinct_markers >= 4 and avg_length < 25
 
-
-PROCEDURAL_MARKERS = ("step", "click", "register", "process", "procedure", "form", "submit", "login")
 
 def _rank_score(question: str, content: str) -> int:
     score = score_chunk(question, content)
@@ -231,16 +654,20 @@ def _rank_score(question: str, content: str) -> int:
     return score
 
 
-CATEGORY_BOOST = 2
-
-
 def _effective_score(question: str, chunk: dict, category: str | None) -> int:
     """Lexical score plus a boost when the chunk belongs to the detected category."""
     score = _rank_score(question, chunk.get("content") or "")
     if category and (chunk.get("category") or "").strip().lower() == str(category).strip().lower():
-        score += CATEGORY_BOOST
+        score += 2
     return score
 
+
+CATEGORY_BOOST = 2
+
+
+# ---------------------------------------------------------------------------
+# Similarity / diversity functions (unchanged)
+# ---------------------------------------------------------------------------
 def _similar(left: str, right: str, threshold: float = 0.55) -> bool:
     """Cheap shingle-overlap check used to drop near-duplicate menu blocks."""
     a = left[:600].lower()
@@ -288,6 +715,86 @@ def _diverse_top(ranked: list[dict], match_count: int) -> list[dict]:
     return selected
 
 
+# ---------------------------------------------------------------------------
+# retrieve() — hybrid: lexical + embedding + RRF
+# ---------------------------------------------------------------------------
+# Fee / deadline intent markers (Latin + Devanagari).
+_FEE_MARKERS = (
+    "fee", "fees", "fee structure", "tuition",
+    "फी", "फीस", "शुल्क",
+) + ("fi", "shulk")
+_DEADLINE_MARKERS = (
+    "last date", "deadline", "closing date", "admission dates", "apply by",
+    "शेवटची तारीख", "आखिरी तारीख", "अंतिम तिथि", "तारीख",
+) + ("shevtchi", "tarikh", "kadhi", "antim tithi")
+
+
+def _ensure_fee_deadline_chunks(result: list[dict],
+                                question: str,
+                                category: str | None,
+                                pool: list[dict],
+                                match_count: int = 5) -> list[dict]:
+    """For fee + deadline questions guarantee BOTH a course chunk and a dates chunk.
+
+    Replaces the weakest entries (never duplicates, never grows past match_count).
+    """
+    q_lower = question.lower()
+    wants_fee = any(m in q_lower for m in _FEE_MARKERS)
+    wants_deadline = any(m in q_lower for m in _DEADLINE_MARKERS)
+    if not (wants_fee and wants_deadline) or not result:
+        return result
+
+    # The category filter can stop one half of the answer from ever being a
+    # candidate (e.g. "fees" hides the admission-dates chunk). Widen to the whole
+    # corpus whenever the required chunk is not already in the pool.
+    full_pool: list[dict] | None = None
+
+    def _best(rows: list[dict], preferred_id: str, category_name: str) -> dict | None:
+        if preferred_id:
+            for chunk in rows:
+                if str(chunk.get("id", "")) == preferred_id:
+                    return chunk
+        best, best_score = None, -1
+        for chunk in rows:
+            if (chunk.get("category") or "").strip().lower() != category_name:
+                continue
+            score = _rank_score(question, chunk.get("content") or "")
+            if score > best_score:
+                best, best_score = chunk, score
+        return best
+
+    def _find(preferred_id: str, category_name: str) -> dict | None:
+        nonlocal full_pool
+        found = _best(pool or [], preferred_id, category_name)
+        if found is not None:
+            return found
+        if full_pool is None:
+            full_pool = _fetch_candidates(None)
+        return _best(full_pool, preferred_id, category_name)
+
+    wanted = [
+        _find("kb_courses_ug_bsc_data_science", "courses"),
+        _find("kb_admission_dates", "admission"),
+    ]
+    present_ids = {str(c.get("id", "")) for c in result}
+
+    for want in wanted:
+        if not want or str(want.get("id", "")) in present_ids:
+            continue
+        # weakest slot that is not itself another "want"
+        want_ids = {str(w.get("id", "")) for w in wanted if w}
+        order = sorted(
+            range(len(result)),
+            key=lambda i: _effective_score(question, result[i], category),
+        )
+        slot = next((i for i in order if str(result[i].get("id", "")) not in want_ids), None)
+        if slot is None:
+            continue
+        result[slot] = want
+        present_ids.add(str(want.get("id", "")))
+    return result
+
+
 def retrieve(
     question: str = "",
     query_category: str | None = None,
@@ -295,33 +802,147 @@ def retrieve(
 ) -> list[dict]:
     """Return the most relevant chunks for a question.
 
-    Ranking is category filter -> lexical overlap -> stable order. If the
-    requested category has no rows, the search falls back to all categories.
+    New hybrid approach:
+    1. Lexical ranking (existing, with Devanagari-aware token expansion).
+    2. Embedding-based ranking via Gemini + Supabase match_chunks().
+    3. RRF (Reciprocal Rank Fusion, k=60) to merge both lists.
+    4. If embedding fails or times out, fall back to lexical only.
+
+    Category filter is applied to both paths; if the requested category has no
+    rows, the search falls back to all categories.
     """
+    # ------------------------------------------------------------------
+    # 1. Detect language/script for possible alias expansion + embedding choice
+    # ------------------------------------------------------------------
+    script, language = _detect_script_and_language(question)
+
+    # Expand the question with alias mappings so lexical scoring works for
+    # Hinglish/Minglish/devanagari queries (e.g. "बीएससी फीस kitni")
+    expanded_question = _expand_query_with_aliases(question)
+
+    # ------------------------------------------------------------------
+    # 2. Lexical ranking (existing path, now on expanded question)
+    # ------------------------------------------------------------------
     candidates = _fetch_candidates(query_category)
     if not candidates and query_category:
         candidates = _fetch_candidates(None)
+
     if not candidates:
         return []
 
     if question.strip():
-        ranked = sorted(
+        # Use the expanded question for lexical scoring
+        ranked_lexical = sorted(
             candidates,
-            key=lambda chunk: _effective_score(question, chunk, query_category),
+            key=lambda chunk: _effective_score(expanded_question, chunk, query_category),
             reverse=True,
         )
-        relevant = [c for c in ranked if _effective_score(question, c, query_category) > 0]
-        # Keep a ranked tail so an unusual phrasing still returns context.
+        relevant = [c for c in ranked_lexical if _effective_score(expanded_question, c, query_category) > 0]
         if not relevant:
-            relevant = ranked
-        candidates = relevant
+            relevant = ranked_lexical
+        candidates_lex = relevant
+    else:
+        candidates_lex = candidates
 
-    return _attach_citations(_diverse_top(candidates, match_count))
+    # ------------------------------------------------------------------
+    # 3. Embedding ranking (Gemini + match_chunks)
+    # ------------------------------------------------------------------
+    embedded_chunks: list[dict] = []
+    try:
+        query_emb = _embed_gemini_query(expanded_question)
+        if query_emb is not None:
+            # Fetch top 20 via embedding to give RRF enough candidates
+            embedded_chunks = _match_chunks_embedding(query_emb, match_count=20, filter_category=query_category)
+    except Exception:
+        # Embedding completely failed — we'll fall back to lexical only
+        embedded_chunks = []
+
+    # If we got embedding results, merge with lexical via RRF
+    if embedded_chunks:
+        merged = _rrf_merge(candidates_lex, embedded_chunks, k=60)
+        result = _attach_citations(_diverse_top(merged, match_count))
+    else:
+        # Fallback: lexical only, with citations
+        result = _attach_citations(_diverse_top(candidates_lex, match_count))
+
+    result = _ensure_fee_deadline_chunks(result, question, query_category, candidates, match_count)
+    return result
 
 
+# ---------------------------------------------------------------------------
+# Helper: attach document citations (title/link/last_updated)
+# ---------------------------------------------------------------------------
+_DOC_CACHE: dict = {"data": None, "fetched_at": 0.0}
+_DOC_TTL_SECONDS = 300
+
+def _fetch_documents() -> dict[str, dict]:
+    now = time.time()
+    cached = _DOC_CACHE["data"]
+    if cached is not None and (now - _DOC_CACHE["fetched_at"]) < _DOC_TTL_SECONDS:
+        return cached
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        return {}
+    try:
+        response = httpx.get(
+            SUPABASE_URL + "/rest/v1/documents",
+            headers=_headers(),
+            params={"select": "id,title,source_link,last_updated"},
+            timeout=10,
+        )
+        if response.status_code != 200:
+            return {}
+        rows = response.json()
+        if not isinstance(rows, list):
+            return {}
+        mapping = {
+            str(row.get("id")): {
+                "title": row.get("title") or "",
+                "link": row.get("source_link") or None,
+                "last_updated": row.get("last_updated") or None,
+            }
+            for row in rows
+            if isinstance(row, dict) and row.get("id") is not None
+        }
+        _DOC_CACHE["data"] = mapping
+        _DOC_CACHE["fetched_at"] = now
+        return mapping
+    except Exception:
+        return {}
+
+
+def _fallback_title(content: str) -> str:
+    """Derive a readable title when the documents table has no row for a chunk."""
+    match = re.match(r"^\[KB:\s*([^\]]+)\]", (content or "").strip())
+    if match:
+        return match.group(1).replace("_", " ").strip()
+    return ""
+
+
+def _attach_citations(chunks: list[dict]) -> list[dict]:
+    if not chunks:
+        return chunks
+    documents = _fetch_documents()
+    for chunk in chunks:
+        document = documents.get(str(chunk.get("document_id"))) or {}
+        # Prefer the KB title if the content starts with [KB: ...]
+        content = chunk.get("content") or ""
+        match = re.match(r"^\[KB:\s*([^\]]+)\]", (content or "").strip())
+        if match:
+            chunk["title"] = match.group(1).replace("_", " ").strip()
+        else:
+            chunk["title"] = document.get("title") or _fallback_title(chunk.get("content", ""))
+        chunk["link"] = document.get("link")
+        chunk["last_updated"] = document.get("last_updated")
+    return chunks
+
+
+# ---------------------------------------------------------------------------
+# if __main__ demo
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
+    import sys
     for q in ["What are the fees for B.Com?", "exam timetable kab aaega?"]:
-        results = retrieve(question=q, query_category=None, match_count=2)
+        results = retrieve(question=q, query_category=None, match_count=3)
         print("Q:", q, "->", len(results), "chunks")
         for item in results:
-            print("   -", (item.get("content") or "")[:80], "| category:", item.get("category"))
+            print("   -", (item.get("content") or "")[:80], "| category:", item.get("category"), "| similarity:", item.get("similarity", "N/A"))

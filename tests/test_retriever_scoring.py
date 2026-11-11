@@ -38,10 +38,14 @@ class TestScoreChunk:
 
 
 class TestRetrieve:
-    def test_returns_empty_without_credentials(self, monkeypatch) -> None:
+    def test_falls_back_to_kb_json_without_credentials(self, monkeypatch) -> None:
+        """Missing Supabase credentials must degrade to backend/data/kb.json."""
         monkeypatch.setattr(retriever, "SUPABASE_URL", "")
         monkeypatch.setattr(retriever, "SUPABASE_SERVICE_KEY", "")
-        assert retriever.retrieve(question="What are the fees?") == []
+        result = retriever.retrieve(question="What are the fees?")
+        assert result, "kb.json fallback should return chunks"
+        assert all(chunk.get("content") for chunk in result)
+        assert any(str(chunk.get("id", "")).startswith("kb_") for chunk in result)
 
     def test_ranks_and_truncates(self, monkeypatch) -> None:
         rows = [
