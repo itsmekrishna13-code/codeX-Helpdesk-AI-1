@@ -398,12 +398,6 @@ Found a vulnerability? Please open a private security advisory on GitHub instead
 
 ---
 
-## 📄 License
-
-Add a `LICENSE` file before publishing (e.g. MIT) and reference it here.
-
----
-
 ## 👥 Team
 
 | Name |
