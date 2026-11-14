@@ -1,4 +1,4 @@
-# codeX Helpdesk AI — Sample University Chatbot
+<img width="1206" height="492" alt="image" src="https://github.com/user-attachments/assets/2b012b07-26ef-4514-9e4c-86a65a9635f2" /># codeX Helpdesk AI — Sample University Chatbot
 
 **Live demo**: `https://sample-university.vercel.app` (frontend) | `https://codex-helpdesk-api.onrender.com` (backend)
 
@@ -382,5 +382,7 @@ npm run check:anon          # node script enforces "Sample University" only
 
 ---
 
-## Credits
+## Team Members
+Krishna Singh, Jeet Lokhande, Pranav Chavan, Pranav Wable
+
 
