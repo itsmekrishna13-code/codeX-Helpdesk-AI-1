@@ -326,7 +326,7 @@ Lightweight liveness check for uptime pingers.
 ### `GET /api/v1/cache/stats`
 Cache hit/miss statistics.
 
-### Error codes
+### Error codes:-
 
 | Code | Meaning |
 |---|---|
