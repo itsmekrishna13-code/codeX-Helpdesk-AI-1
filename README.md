@@ -29,7 +29,7 @@
 
 🌐 **Live website:** https://sample-university.vercel.app/
 
-**The problem.** College helpdesks are flooded with the same questions — fees, admission documents, exam timetables, events, hostel rules. Students can't get answers outside office hours, staff repeat themselves all day, and Hindi/Marathi-speaking students are often left behind.
+**The problem.** College helpdesks are flooded with the same questions — fees, admission documents, exam timetables, events, hostel rules. Students cannot get answers outside office hours, staff repeat themselves all day, and Hindi/Marathi-speaking students are often left behind.
 
 **The solution.** codeX Helpdesk AI answers those questions instantly, 24/7, in the student's own language. It uses a **Retrieval-Augmented Generation (RAG)** pipeline: every answer is built from a real record in the college knowledge base, never from the model's imagination. If the knowledge base has no answer, the bot says so and points the student to the helpdesk.
 
@@ -58,7 +58,7 @@
 ### 🎨 User Experience
 - Quick-reply buttons in English, Hindi and Marathi
 - Cold-start notice ("Server waking up…") on free-tier hosting, ~150 ms responses when warm
-- 👍 / 👎 feedback linked to a `chat_log_id`
+- 👍 / 👎 feedback linked to  `chat_log_id`
 
 ### 🔧 Admin & Maintenance
 - Knowledge base lives in a single JSON file (`backend/data/kb.json`)
